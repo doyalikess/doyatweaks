@@ -758,7 +758,7 @@
       respectReducedMotion: false,
 
       // How many "coming soon" placeholder cards to show on the home page
-      comingSoonCards: 0,
+      comingSoonCards: 2,
 
       // Tweaks shown per page on the home page
       perPage: 6
@@ -766,6 +766,15 @@
 
     // One block per tweak. Copy a block to add another tweak later.
     var TWEAKS = [
+      {
+        slug: 'doya-tweaks-utility',
+        title: 'Doya Tweaks Utility',
+        blurb: 'Our own all-in-one tweaking tool. One click to optimize your PC, one click to undo it all.',
+        tags: ['Windows', 'FPS', 'Utility'],
+        added: '2026-12-18',
+        videoUrl: '',                             // add the video link when it's up
+        downloadUrl: 'DoyaTweaks.bat'             // the file sits next to this page
+      },
       {
         slug: 'potato-graphics',                  // used in the link: yoursite.com/#/potato-graphics
         title: 'Potato Graphics',
@@ -861,6 +870,7 @@
       // Tag icons. A tag gets the icon whose keyword appears in its name; anything else gets the plain tag icon.
       var TAG_ICONS = [
         [/graphic|visual|texture/i, '#c084fc', '<rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/>'],
+        [/utility|tool/i, '#2dd4bf', '<path d="M14.500 6.500a4 4 0 0 0-5.200 5.200L3.500 17.500l3 3 5.800-5.800a4 4 0 0 0 5.200-5.200l-2.700 2.700-2.300-.700-.700-2.300z"/>'],
         [/setting|config|preset/i, '#fb923c', '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>'],
         [/perform/i, '#22d3ee', '<path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.300" fill="currentColor" stroke="none"/>'],
         [/fps|boost|perform|speed/i, '#facc15', '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z" fill="currentColor" stroke="none"/>'],
@@ -1007,7 +1017,7 @@
                   '<div class="ring"><svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle class="ring-fg" id="ringfg" cx="22" cy="22" r="18"/></svg><span><b id="count">0</b>/2</span></div></div>' +
                 '<div class="track">' +
                   step('sub', '01', 'Subscribe', 'To Doya Tweaks', ICON_SUB, .4) +
-                  step('like', '02', 'Like the video', 'On YouTube', ICON_LIKE, .48) +
+                  step('like', '02', id ? 'Like the video' : 'Like a video', id ? 'On YouTube' : 'Any Doya Tweaks video', ICON_LIKE, .48) +
                 '</div>' +
                 '<button type="button" class="node final" id="download" aria-disabled="true">' +
                   '<span class="icon"><svg class="i-a" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="9.5" rx="2.5"/><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>' +
@@ -1022,10 +1032,12 @@
 
         logos(app);
         $('chan-sub').href = subUrl() || '#';
-        try { $('host').textContent = t.downloadUrl ? 'File is hosted on ' + new URL(t.downloadUrl).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+        var local = t.downloadUrl && !/^[a-z]+:/i.test(t.downloadUrl);   // a file sitting next to this page
+        try { $('host').textContent = !t.downloadUrl ? '' : local ? 'Direct download from Doya Tweaks' : 'File is hosted on ' + new URL(t.downloadUrl).hostname.replace(/^www\./, ''); } catch (e) {}
         var stage = $('stage'), dl = $('download'), hint = $('hint');
         var steps = Array.prototype.slice.call(app.querySelectorAll('.node[data-step]')), dots = app.querySelectorAll('.dot');
-        var links = { sub: subUrl(), like: t.videoUrl };
+        // no video for this tweak yet: the like step opens the channel's videos instead
+        var links = { sub: subUrl(), like: t.videoUrl || (CONFIG.channelUrl ? CONFIG.channelUrl + '/videos' : '') };
         var openLabel = { sub: 'Open channel', like: 'Open video' };
 
         thumbInto(stage, id);
@@ -1090,6 +1102,7 @@
         dl.addEventListener('click', function () {
           if (!(state.sub && state.like)) { dl.classList.remove('shake'); void dl.offsetWidth; dl.classList.add('shake'); toast('Do steps 01 and 02 first'); return; }
           if (!t.downloadUrl) { toast('Download link not set yet (add downloadUrl in TWEAKS)'); return; }
+          if (local) { var a = document.createElement('a'); a.href = t.downloadUrl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Downloading ' + t.title); return; }
           window.location.href = t.downloadUrl;
         });
 
