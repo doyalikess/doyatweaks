@@ -782,6 +782,7 @@
     .pc .btn { margin-top: auto; height: 44px; border-radius: 12px; border-color: rgba(var(--accent-rgb), .55); color: var(--accent); }
     .pc.main { width: 248px; margin: -12px 0; padding: 14px 14px 20px; border-color: rgba(var(--accent-rgb), .6); background: linear-gradient(180deg, rgba(var(--accent-rgb), .1), rgba(14,18,25,.85) 55%); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(var(--accent-rgb), .12); }
     .pc.main .btn { color: #00141a; border-color: transparent; }
+    .pc .btn.primary { color: #00141a; border-color: transparent; }
     .pc.main .cost { font-size: 30px; }
     .pc .flag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; background: var(--brand); color: #00141a; box-shadow: 0 8px 22px rgba(var(--accent-rgb), .4); }
 
