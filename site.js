@@ -89,7 +89,10 @@
     /* ===================================================================== */
 
     (function () {
-      var reduce = !!CONFIG.respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // the visitor's own choice (the "Animations" button in the corner) is remembered in this browser
+      var staticMode = false; try { staticMode = localStorage.getItem('doya_static') === '1'; } catch (e) {}
+      var reduce = staticMode || (!!CONFIG.respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (staticMode) document.documentElement.classList.add('static');
       if (reduce) { var calm = document.createElement('style'); calm.textContent = "*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } h1 .ch, .rise, .reveal { opacity: 1; transform: none; filter: none; } .marquee-track { animation: none; } .cursor-glow { display: none; } .node.pending .wait { animation-duration: var(--wait, 8s) !important; } .rise, .reveal, .foot-grid > *, .medal { opacity: 1 !important; transform: none !important; filter: none !important; } .ripple { display: none; }"; document.head.appendChild(calm); }
       var $ = function (id) { return document.getElementById(id); };
       var app = $('app'), toastEl = $('toast'), toastTimer;
@@ -106,6 +109,20 @@
       function asset(u) { return PATHS && u && !/^(https?:|data:|\/)/.test(u) ? '/' + u : u; }
       function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800); }
+      /* ---- the "Animations" button: switches the whole site between animated and still, and remembers it ---- */
+      (function () {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'anim-toggle' + (staticMode ? ' off' : '');
+        b.setAttribute('aria-pressed', String(!staticMode));
+        b.title = staticMode ? 'Animations are off. Click to turn them on.' : 'Animations are on. Click to turn them off.';
+        b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          (staticMode ? '<path d="M7 5v14M17 5v14"/>' : '<path d="M4 12c2.5-6 5.5-6 8 0s5.5 6 8 0"/>') + '</svg><span>Animations ' + (staticMode ? 'off' : 'on') + '</span>';
+        b.addEventListener('click', function () {
+          try { localStorage.setItem('doya_static', staticMode ? '0' : '1'); } catch (e) { toast('Your browser blocked saving this setting.'); return; }
+          location.reload();
+        });
+        document.body.appendChild(b);
+      })();
+
       /* ---- private statistics: tells the key server that something happened, so /stats in Discord can count it.
               Only a name and a page are sent. No cookies, nothing about the visitor. Does nothing in the local preview. ---- */
       function track(name, item) {
@@ -572,6 +589,13 @@
         shots: ['shots/home.webp', 'shots/windows.webp', 'shots/gaming.webp', 'shots/power.webp', 'shots/network.webp', 'shots/privacy.webp', 'shots/startup.webp'],
         ticks: ['114 tweaks with one-click undo', 'Per-game boost, startup manager and cleaner', 'Lifetime key, Windows 10 and 11'],
         // buyUrl: your Stripe payment link (https://buy.stripe.com/...). Left empty, Buy opens your Discord.
+        // the "Before vs. After" block under the Buy button. Only put in numbers you measured yourself.
+        compare: {
+          title: 'Before vs. After Ultimate Tweaks',
+          sub: 'Fortnite, performance mode. Ryzen 7 5700X + RTX 3070 Ti.',
+          tiles: [['Up to 2x', 'Average FPS', '200-300 to 500 FPS'], ['-60%', 'Ping', '50 to 20 ms'], ['114', 'Tweaks', 'All with undo']],
+          note: 'Our own test. Results vary from PC to PC.'
+        },
         buyUrl: 'https://buy.stripe.com/00w8wP1IKcV670bam9bZe08',
         // downloadUrl: the installer link. Buyers see it on the thank-you page and the product page.
         downloadUrl: 'https://gofile.io/d/rculmLfw',
@@ -968,6 +992,10 @@
                 (p.soon ? '<span class="btn primary" style="opacity:.55;cursor:default" aria-disabled="true">Coming soon</span>' : '<a class="btn primary" href="' + esc(buyLink(p)) + '" target="_blank" rel="noopener">' + (p.service ? 'Book now' : 'Buy it now') + '</a>') +
                 (p.downloadUrl ? '<a class="btn" href="' + esc(p.downloadUrl) + '" target="_blank" rel="noopener">I have a key, download the app</a>' : '') +
                 '<small>' + esc(p.soon ? 'Not on sale yet. Join the Discord to hear when it is out.' : buyNote(p)) + '</small>' +
+                (p.soon ? '' : '<div class="pm-secure"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure checkout</div>') +
+                (p.compare ? '<div class="pm-cmp"><span class="k">Performance comparison</span><h3>' + esc(p.compare.title) + '</h3><p>' + esc(p.compare.sub) + '</p>' +
+                  '<div class="tiles">' + p.compare.tiles.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><i>' + esc(x[2]) + '</i></div>'; }).join('') + '</div>' +
+                  '<em>' + esc(p.compare.note) + '</em></div>' : '') +
               '</aside>' +
             '</div>' +
             (REVIEWS.length ? '<h2 class="pm-h2 reveal">What buyers say</h2><div class="pm-grid">' + REVIEWS.map(function (r, i) {
