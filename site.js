@@ -106,6 +106,27 @@
       function asset(u) { return PATHS && u && !/^(https?:|data:|\/)/.test(u) ? '/' + u : u; }
       function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800); }
+      /* ---- private statistics: tells the key server that something happened, so /stats in Discord can count it.
+              Only a name and a page are sent. No cookies, nothing about the visitor. Does nothing in the local preview. ---- */
+      function track(name, item) {
+        try {
+          if (!CONFIG.keyServer || location.protocol === 'file:') return;
+          var body = new FormData(); body.append('name', name); body.append('item', String(item || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40));
+          var url = CONFIG.keyServer.replace(/\/$/, '') + '/track';
+          if (!(navigator.sendBeacon && navigator.sendBeacon(url, body))) fetch(url, { method: 'POST', body: body, keepalive: true }).catch(function () {});
+        } catch (e) {}
+      }
+      // clicks on Buy buttons, paid app downloads and Discord links, wherever they are on the site
+      document.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+        var href = a.getAttribute('href') || '';
+        PRODUCTS.forEach(function (p) {
+          if (p.buyUrl && href.indexOf(p.buyUrl) === 0) { track('buy', p.slug); if (href.indexOf('prefilled_promo_code') > 0) track('promo_click', ''); }
+          else if (p.downloadUrl && href === p.downloadUrl) track('appdl', p.slug);
+        });
+        if (CONFIG.discordUrl && href === CONFIG.discordUrl) track('discord', '');
+      }, true);
+
       /* ---- the discount pop-up: shows once per visit, after a random wait, and stays away once closed ---- */
       function promoLink(p) { return p.buyUrl + (p.buyUrl.indexOf('?') < 0 ? '?' : '&') + 'prefilled_promo_code=' + encodeURIComponent(CONFIG.promo.code); }
       function promoInit() {
@@ -129,7 +150,7 @@
           else toast('Select the code and copy it by hand.');
         });
         // somewhere between 8 and 25 seconds after the page opens
-        setTimeout(function () { el.classList.add('show'); try { sessionStorage.setItem('doya_promo_seen', '1'); } catch (e) {} }, 8000 + Math.random() * 17000);
+        setTimeout(function () { el.classList.add('show'); track('promo_show', ''); try { sessionStorage.setItem('doya_promo_seen', '1'); } catch (e) {} }, 8000 + Math.random() * 17000);
       }
       function vid(url) { var m = (url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
       function subUrl() { return CONFIG.channelUrl ? CONFIG.channelUrl + (CONFIG.channelUrl.indexOf('?') < 0 ? '?sub_confirmation=1' : '') : ''; }
@@ -416,12 +437,14 @@
             else toast(key === 'sub' ? 'Channel link not set yet (add channelUrl in CONFIG)' : 'Video link not set yet (add videoUrl in TWEAKS)');
             if (state[key] || pend[key] > 0) return;
             pend[key] = CONFIG.waitSeconds;
+            track(key === 'sub' ? 'sub' : 'like', t.slug);
             el.style.setProperty('--wait', CONFIG.waitSeconds + 's');
             render();
             var iv = setInterval(function () {
               pend[key]--;
               if (pend[key] > 0) { render(); return; }
               clearInterval(iv); state = load(t.slug); state[key] = true; save(t.slug, state); render(true);
+              if (state.sub && state.like) track('unlock', t.slug);
             }, 1000);
           });
         });
@@ -430,6 +453,7 @@
           if (!(state.sub && state.like)) { dl.classList.remove('shake'); void dl.offsetWidth; dl.classList.add('shake'); toast('Do steps 01 and 02 first'); return; }
           if (t.paused) { toast('This download is being updated. Check back soon.'); return; }
           if (!t.downloadUrl) { toast('Download link not set yet (add downloadUrl in TWEAKS)'); return; }
+          track('download', t.slug);
           if (local) { var a = document.createElement('a'); a.href = t.downloadUrl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Downloading ' + t.title); return; }
           window.location.href = t.downloadUrl;
         });
@@ -988,6 +1012,7 @@
           $('nav-products').classList.toggle('active', !!prod || shop);
           $('nav-tweaks').classList.toggle('active', freeList || !!t);
           $('nav-support').classList.toggle('active', sup);
+          track('view', paid ? 'thank-you' : slug || 'home');
           if (paid) thanks(paid); else if (sup) support(); else if (prod) product(prod); else if (land) landing(); else if (shop) products(); else if (t) { detail(t); lastSlug = t.slug; } else home();
           fixLinks(app);
         };
