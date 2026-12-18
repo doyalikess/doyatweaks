@@ -37,6 +37,15 @@
     // One block per tweak. Copy a block to add another tweak later.
     var TWEAKS = [
       {
+        slug: 'nvidia-tweaking-panel',
+        title: 'NVIDIA Tweaking Panel',
+        blurb: 'NVIDIA tweaks for NVIDIA graphics cards, aimed at more FPS and less input delay.',
+        tags: ['NVIDIA', 'GPU', 'FPS'],
+        added: '2026-12-18',
+        videoUrl: '',                             // add the video link when it's up
+        downloadUrl: 'https://gofile.io/d/MsUTyzg8'
+      },
+      {
         slug: 'doya-tweaks-utility',
         title: 'Doya Tweaks Utility',
         blurb: 'A free script with the basic tweaks in a simple menu, and an undo. The full app is Ultimate.',
