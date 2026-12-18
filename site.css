@@ -820,6 +820,7 @@
     .ty-key span { font: 700 clamp(15px, 2.6vw, 24px) var(--mono); letter-spacing: .04em; -webkit-user-select: all; user-select: all; cursor: text; word-break: break-all; }
     .ty-key span.wait { color: var(--dim); animation: breathe2 1.4s ease-in-out infinite; }
     .ty .pm-step { text-align: left; }
+    .pm-steps[hidden] { display: none; }
     .upsell { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 26px; padding: 18px 22px; border-radius: 20px; background: linear-gradient(120deg, rgba(var(--accent-rgb), .09), rgba(14,18,25,.8) 60%); border: 1px solid rgba(var(--accent-rgb), .22); transition: border-color .4s, transform .6s var(--ease), opacity 1s var(--ease), filter 1s var(--ease); }
     .upsell:hover { border-color: rgba(var(--accent-rgb), .5); transform: translateY(-3px); }
     .upsell b { display: block; font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; }
