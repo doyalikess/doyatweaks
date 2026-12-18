@@ -551,7 +551,7 @@
           ['Do I need Ultimate Tweaks for this?', 'No. The session is done by hand and does not need the app.']
         ],
         // buyUrl: leave empty to book in the Discord, or put a payment link here
-        buyUrl: '',
+        buyUrl: 'https://buy.stripe.com/4gM14n3QS1co0BN51PbZe09',
         downloadUrl: '',
         videoUrl: ''
       }];
