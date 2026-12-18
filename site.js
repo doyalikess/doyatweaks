@@ -43,7 +43,7 @@
         tags: ['NVIDIA', 'GPU', 'FPS'],
         added: '2026-12-18',
         videoUrl: '',                             // add the video link when it's up
-        downloadUrl: '', paused: true
+        downloadUrl: 'https://gofile.io/d/zzUfmPI8'
       },
       {
         slug: 'doya-tweaks-utility',
