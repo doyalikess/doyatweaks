@@ -521,7 +521,7 @@
         // buyUrl: your Stripe payment link (https://buy.stripe.com/...). Left empty, Buy opens your Discord.
         buyUrl: 'https://buy.stripe.com/00w8wP1IKcV670bam9bZe08',
         // downloadUrl: the installer link. Buyers see it on the thank-you page and the product page.
-        downloadUrl: '', paused: true,
+        downloadUrl: 'https://gofile.io/d/rculmLfw',
         // videoUrl: a YouTube video that shows the app. Left empty, no video section.
         videoUrl: ''
       }];
