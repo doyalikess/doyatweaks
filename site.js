@@ -493,12 +493,16 @@
       var PRODUCTS = [{
         slug: 'ultimate',
         title: 'Doya Tweaks Ultimate',
+        // the short name shown on the product card and the buy box
+        name: 'Ultimate Tweaks',
         price: '$20',
         priceNote: 'One payment. Lifetime key for one PC.',
         blurb: 'Every tweak in one clean app, with an undo for each one.',
         tagline: 'Every tweak. One app. One-click undo.',
         tags: ['45 tweaks', 'Undo', 'Game boost'],
         // screenshots of the app; the first one is the big picture on the home page
+        // box: the product box picture (Products card and first picture on the product page)
+        box: 'shots/box.webp',
         shots: ['shots/home.webp', 'shots/windows.webp', 'shots/gaming.webp'],
         ticks: ['45 tweaks with one-click undo', 'Per-game boost, startup manager and cleaner', 'Lifetime key, Windows 10 and 11'],
         // buyUrl: your Stripe payment link (https://buy.stripe.com/...). Left empty, Buy opens your Discord.
@@ -572,11 +576,11 @@
       /* ---- one product card (paid or free) ---- */
       function cardHtml(item, i) {
         if (item.price) {
-          var sh = shotsOf(item)[0];
+          var sh = item.box ? asset(item.box) : shotsOf(item)[0];
           return '<a class="pc main reveal" href="#/' + esc(item.slug) + '" style="--d:' + (i * 0.07) + 's" data-kind="paid">' +
             '<span class="flag">Best product</span>' +
-            '<div class="media">' + (sh ? '<img class="shot" src="' + esc(sh) + '" alt="" draggable="false">' : artHtml(item.title)) + '</div>' +
-            '<h3>' + esc(item.title) + '</h3><p>' + esc(item.blurb) + '</p>' +
+            '<div class="media' + (item.box ? ' boxed' : '') + '">' + (sh ? '<img class="shot" src="' + esc(sh) + '" alt="' + esc(item.title) + '" draggable="false">' : artHtml(item.title)) + '</div>' +
+            '<h3>' + esc(item.name || item.title) + '</h3><p>' + esc(item.blurb) + '</p>' +
             '<div class="chips">' + (item.tags || []).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
             '<div class="cost">' + esc(item.price) + '</div>' +
             '<span class="btn primary">View details' + ARROW + '</span></a>';
@@ -778,39 +782,30 @@
       /* ---- the products page: every product, paid and free ---- */
       function products() {
         document.title = 'Products — Doya Tweaks';
-        // paid product in the middle, free tweaks around it
-        var free = TWEAKS.slice(0, 4), half = Math.ceil(free.length / 2), cards = free.slice(0, half).concat(PRODUCTS, free.slice(half));
         app.innerHTML =
           '<section class="pm wrap">' +
             '<div class="pm-hero">' +
               '<div class="tag rise"><i></i>Products</div>' +
               '<h1 aria-label="Our Products" style="font-size:clamp(38px,5.4vw,68px)"><span aria-hidden="true">' + splitTitle('Our Products', 1) + '</span></h1>' +
-              '<p class="lede rise" style="--d:.4s">One app with everything, or single tweaks for free.</p>' +
+              '<p class="lede rise" style="--d:.4s">Everything you need to tune your PC, in one app.</p>' +
             '</div>' +
-            '<div class="pm-tabs rise" style="--d:.5s"><button type="button" class="on" data-f="all">All products</button><button type="button" data-f="paid">Paid</button><button type="button" data-f="free">Free</button></div>' +
-            '<div class="pc-grid">' + cards.map(cardHtml).join('') + '</div>' +
+            '<div class="pc-grid">' + PRODUCTS.map(cardHtml).join('') + '</div>' +
+            '<p class="pm-sub reveal" style="margin-top:34px">Looking for the free tweaks? <a href="#/free" style="color:var(--accent);font-weight:700">See the free tweaks</a></p>' +
           '</section>';
-        app.querySelectorAll('.pc[data-vid]').forEach(function (c) { thumbInto(c.querySelector('.media'), c.dataset.vid); });
-        app.querySelectorAll('.pm-tabs button').forEach(function (b) {
-          b.addEventListener('click', function () {
-            app.querySelectorAll('.pm-tabs button').forEach(function (o) { o.classList.toggle('on', o === b); });
-            app.querySelectorAll('.pc').forEach(function (c) { c.style.display = b.dataset.f === 'all' || c.dataset.kind === b.dataset.f ? '' : 'none'; });
-          });
-        });
         reveals(app);
       }
 
       /* ---- a paid product's own page: screenshots left, buy box right ---- */
       function product(p) {
         document.title = p.title + ' — Doya Tweaks';
-        var shots = shotsOf(p);
+        var shots = (p.box ? [asset(p.box)] : []).concat(shotsOf(p));
         app.innerHTML =
           '<section class="pm wrap">' +
             '<a class="pm-back rise" href="#/products">' + ARROW.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + 'Products</a>' +
             '<div class="pm-detail">' +
               '<div>' +
                 (shots.length ? '<div class="gal-main rise"><img id="gal" src="' + esc(shots[0]) + '" alt="' + esc(p.title) + ' screenshot" draggable="false"></div>' +
-                  (shots.length > 1 ? '<div class="gal-thumbs rise" style="--d:.15s">' + shots.map(function (u, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="Screenshot ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" draggable="false"></button>'; }).join('') + '</div>' : '') : '') +
+                  (shots.length > 1 ? '<div class="gal-thumbs rise" style="--d:.15s">' + shots.map(function (u, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" draggable="false"' + (p.box && !i ? ' class="boxthumb"' : '') + '></button>'; }).join('') + '</div>' : '') : '') +
                 (vid(p.videoUrl) ? '<h2 class="pm-h2 reveal" style="text-align:left;margin-top:56px">See it in action</h2>' +
                   (PATHS ? '<div class="pm-video reveal"><iframe src="https://www.youtube-nocookie.com/embed/' + vid(p.videoUrl) + '?rel=0" title="' + esc(p.title) + ' video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
                          : '<p class="pm-sub reveal" style="text-align:left;margin-left:0"><a class="btn" href="' + esc(p.videoUrl) + '" target="_blank" rel="noopener">Watch the video on YouTube</a></p>') : '') +
@@ -819,7 +814,7 @@
               '</div>' +
               '<aside class="pm-buy rise" style="--d:.25s">' +
                 '<span class="eyebrow">Doya Tweaks</span>' +
-                '<h1>' + esc(p.title.replace(/^Doya Tweaks /, '')) + '</h1>' +
+                '<h1>' + esc(p.name || p.title) + '</h1>' +
                 '<div class="rated sm" id="buy-rated" hidden></div>' +
                 '<p class="tagline">' + esc(p.tagline) + '</p>' +
                 '<p class="desc">' + esc(p.blurb) + '</p>' +
@@ -839,7 +834,7 @@
             '</div>' +
             '<h2 class="pm-h2 reveal">Questions</h2>' +
             faqHtml(pmFaq()) +
-            '<div class="buybar"><span><b>' + esc(p.title.replace(/^Doya Tweaks /, '')) + '</b><small>' + esc(p.price) + ' · lifetime</small></span><a class="btn primary" href="' + esc(buyLink(p)) + '" target="_blank" rel="noopener">Buy it now</a></div>' +
+            '<div class="buybar"><span><b>' + esc(p.name || p.title) + '</b><small>' + esc(p.price) + ' · lifetime</small></span><a class="btn primary" href="' + esc(buyLink(p)) + '" target="_blank" rel="noopener">Buy it now</a></div>' +
           '</section>';
         withRatings(function (d) { var el = $('buy-rated'); if (el && d.buyers.count > 0) { el.innerHTML = ratingLine(d.buyers, 'buyer'); el.hidden = false; } });
         var gal = $('gal');
