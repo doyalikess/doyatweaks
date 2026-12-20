@@ -170,7 +170,8 @@ echo(
 echo      %C%[1]%X% 100   %G%Windows default%X%
 echo      %C%[2]%X% 50    %G%A careful step down%X%
 echo      %C%[3]%X% 32
-echo      %C%[4]%X% 20    %G%The lowest this panel offers%X%
+echo      %C%[4]%X% 20
+echo      %C%[5]%X% 14    %G%The lowest this panel offers%X%
 echo      %C%[B]%X% Back
 echo(
 set "q="
@@ -180,6 +181,7 @@ if "%q%"=="1" set "size=100"
 if "%q%"=="2" set "size=50"
 if "%q%"=="3" set "size=32"
 if "%q%"=="4" set "size=20"
+if "%q%"=="5" set "size=14"
 if not defined size goto main
 reg add "HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" /v "MouseDataQueueSize" /t REG_DWORD /d %size% /f >nul 2>&1
 if errorlevel 1 (echo   %BAD%Could not change it.%X%) else (echo   %OK%Done.%X% Queue size is now %size%. %G%Restart your PC to make it count.%X%)
