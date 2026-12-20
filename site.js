@@ -892,14 +892,49 @@
           b.addEventListener('click', function () {
             var n = +b.dataset.n, body = new URLSearchParams(fields());
             if (!body.toString()) { paint(mine); return; }     // not allowed to rate yet
-            body.set('stars', n);
-            fetch(CONFIG.keyServer.replace(/\/$/, '') + '/rate', { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (d) {
-              if (!d || !d.ok) return toast('Could not save your rating. Try again later.');
-              mine = n; paint(n); RATINGS = d; try { localStorage.setItem(saveKey, n); } catch (e) {}
-              toast('Thanks for rating'); if (after) after(d);
-            }).catch(function () { toast('Could not reach the server. Try again later.'); });
+            if (n > 3) { closeWhy(); return send(n, body); }
+            askWhy(n);                                          // 3 stars or less: say what went wrong first
           });
         });
+
+        var host = box.closest('.rate-box') || box, why = null, picked = 0;
+        function closeWhy() { if (why) { why.remove(); why = null; } picked = 0; }
+        function askWhy(n) {
+          picked = n;
+          if (!why) {
+            why = document.createElement('form');
+            why.className = 'rate-why';
+            why.innerHTML = '<label for="why-' + saveKey + '"><b>What went wrong?</b><small>A rating of 3 stars or less needs a short reason. Only Doya sees it.</small></label>' +
+              '<textarea id="why-' + saveKey + '" maxlength="300" rows="3" placeholder="For example: my FPS did not change, or it broke something"></textarea>' +
+              '<div class="rate-why-row"><small class="rate-why-n">0 / 300</small><button type="button" class="btn sm" data-x>Cancel</button><button type="submit" class="btn primary sm">Send rating</button></div>';
+            host.insertAdjacentElement('afterend', why);
+            var ta = why.querySelector('textarea'), count = why.querySelector('.rate-why-n');
+            ta.addEventListener('input', function () { count.textContent = ta.value.length + ' / 300'; });
+            why.querySelector('[data-x]').addEventListener('click', function () { closeWhy(); paint(mine); });
+            why.addEventListener('submit', function (e) {
+              e.preventDefault();
+              var text = ta.value.replace(/\s+/g, ' ').trim();
+              if (text.length < 10) { toast('Write a few words about what went wrong (at least 10 letters)'); ta.focus(); return; }
+              var body = new URLSearchParams(fields());
+              if (!body.toString()) return;
+              body.set('reason', text);
+              send(picked, body);
+            });
+          }
+          paint(n);
+          why.querySelector('textarea').focus();
+        }
+        box.addEventListener('pointerleave', function () { if (picked) paint(picked); });
+
+        function send(n, body) {
+          body.set('stars', n);
+          fetch(CONFIG.keyServer.replace(/\/$/, '') + '/rate', { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (d) {
+            if (d && d.error === 'reason') { askWhy(n); return toast('Please write what went wrong first'); }
+            if (!d || !d.ok) return toast('Could not save your rating. Try again later.');
+            mine = n; closeWhy(); paint(n); RATINGS = d; try { localStorage.setItem(saveKey, n); } catch (e) {}
+            toast('Thanks for rating'); if (after) after(d);
+          }).catch(function () { toast('Could not reach the server. Try again later.'); });
+        }
       }
 
       /* ---- one before/after card, built from your own numbers in RESULTS ---- */
