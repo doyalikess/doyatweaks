@@ -74,7 +74,7 @@
         tags: ['Graphics', 'FPS'],
         added: '2026-12-18',                      // year-month-day, shown on the card
         videoUrl: 'https://www.youtube.com/watch?v=4EkU7xPceSc',
-        downloadUrl: 'https://gofile.io/d/gu3G99VT'
+        downloadUrl: 'https://doyatweaks.store/downloads/Potato-Graphics-Pack.zip'
       },
       {
         slug: 'legacy-performance-mode',
