@@ -586,7 +586,7 @@
         // screenshots of the app; the first one is the big picture on the home page
         // box: the product box picture (Products card and first picture on the product page)
         box: 'shots/box.webp',
-        shots: ['shots/home.webp', 'shots/windows.webp', 'shots/gaming.webp', 'shots/power.webp', 'shots/network.webp', 'shots/privacy.webp', 'shots/startup.webp'],
+        shots: ['shots/home.webp', 'shots/benchmark.webp', 'shots/windows.webp', 'shots/gaming.webp', 'shots/power.webp', 'shots/startup.webp', 'shots/cleaner.webp'],
         ticks: ['202 tweaks with one-click undo', 'Built-in benchmark and game FPS recorder', 'Lifetime key, Windows 10 and 11'],
         // buyUrl: your Stripe payment link (https://buy.stripe.com/...). Left empty, Buy opens your Discord.
         // the "Before vs. After" block under the Buy button. Only put in numbers you measured yourself.
