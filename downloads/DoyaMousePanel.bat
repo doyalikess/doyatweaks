@@ -40,7 +40,7 @@ set "OK=%ESC%[92m"
 set "BAD=%ESC%[91m"
 set "Y=%ESC%[93m"
 set "X=%ESC%[0m"
-mode con: cols=128 lines=36 >nul 2>&1
+mode con: cols=100 lines=36 >nul 2>&1
 
 rem ---- power setting ids: USB settings > USB selective suspend ----
 set "SUB_USB=2a737441-1930-4402-8d77-b2bebba308a3"
@@ -53,33 +53,31 @@ if not exist "%BK_CLASS%" reg export "HKLM\SYSTEM\CurrentControlSet\Services\mou
 :main
 cls
 echo(
-echo     %C%▄▄▄▄▄▄▄▄▄▄%X%   %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄%X%         %C%▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%       %C%▄▄%X%       %C%▄▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄%X%         %C%▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%
-echo    %C%▐%X%%D%░░░░░░░░░░%X%%C%▌%X% %C%▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░░%X%%C%▌%X%     %C%▐%X%%D%░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
-echo    %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%%D%░%X%%C%▌%X%   %C%▐%X%%D%░%X%%C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X% %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X%
-echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%          %C%▐%X%%D%░%X%%C%▌%X%
-echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X% %C%▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X%
-echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%  %C%▐%X%%D%░%X%%C%▌%X%  %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
-echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X% %C%▀▀▀▀█%X%%D%░%X%%C%█▀▀▀▀%X% %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%   %C%▀%X%   %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X% %C%▀▀▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X%
-echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%          %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%
-echo    %C%▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X% %C%▄▄▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X%
-echo    %C%▐%X%%D%░░░░░░░░░░%X%%C%▌%X% %C%▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
-echo     %C%▀▀▀▀▀▀▀▀▀▀%X%   %C%▀▀▀▀▀▀▀▀▀▀▀%X%       %C%▀%X%       %C%▀%X%         %C%▀%X%       %C%▀%X%         %C%▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%
-echo    
+echo         %C%▓█████▄%X%  %D%▒%X%%C%█████%X% %C%▓██%X%   %C%██▓%X% %C%▄▄▄%X%          %C%███▄%X% %C%▄███▓%X% %D%▒%X%%C%█████%X%   %C%█%X%    %C%██%X%   %C%██████%X% %C%▓█████%X%
+echo         %D%▒%X%%C%██▀%X% %C%██▌%X%%D%▒%X%%C%██%X%%D%▒%X%  %C%██%X%%D%▒▒%X%%C%██%X%  %C%██%X%%D%▒▒%X%%C%████▄%X%       %C%▓██%X%%D%▒%X%%C%▀█▀%X% %C%██%X%%D%▒▒%X%%C%██%X%%D%▒%X%  %C%██%X%%D%▒%X% %C%██%X%  %C%▓██%X%%D%▒▒%X%%C%██%X%    %D%▒%X% %C%▓█%X%   %C%▀%X%
+echo         %G%░%X%%C%██%X%   %C%█▌%X%%D%▒%X%%C%██%X%%G%░%X%  %C%██%X%%D%▒%X% %D%▒%X%%C%██%X% %C%██%X%%G%░%X%%D%▒%X%%C%██%X%  %C%▀█▄%X%     %C%▓██%X%    %C%▓██%X%%G%░%X%%D%▒%X%%C%██%X%%G%░%X%  %C%██%X%%D%▒%X%%C%▓██%X%  %D%▒%X%%C%██%X%%G%░░%X% %C%▓██▄%X%   %D%▒%X%%C%███%X%
+echo         %G%░%X%%C%▓█▄%X%   %C%▌%X%%D%▒%X%%C%██%X%   %C%██%X%%G%░%X% %G%░%X% %C%▐██▓%X%%G%░░%X%%C%██▄▄▄▄██%X%    %D%▒%X%%C%██%X%    %D%▒%X%%C%██%X% %D%▒%X%%C%██%X%   %C%██%X%%G%░%X%%C%▓▓█%X%  %G%░%X%%C%██%X%%G%░%X%  %D%▒%X%   %C%██%X%%D%▒▒%X%%C%▓█%X%  %C%▄%X%
+echo         %G%░%X%%D%▒%X%%C%████▓%X% %G%░%X% %C%████▓%X%%D%▒%X%%G%░%X% %G%░%X% %C%██%X%%D%▒%X%%C%▓%X%%G%░%X% %C%▓█%X%   %C%▓██%X%%D%▒%X%   %D%▒%X%%C%██%X%%D%▒%X%   %G%░%X%%C%██%X%%D%▒%X%%G%░%X% %C%████▓%X%%D%▒%X%%G%░%X%%D%▒▒%X%%C%█████▓%X% %D%▒%X%%C%██████%X%%D%▒▒%X%%G%░%X%%D%▒%X%%C%████%X%%D%▒%X%
+echo          %D%▒▒%X%%C%▓%X%  %D%▒%X% %G%░%X% %D%▒%X%%G%░%X%%D%▒%X%%G%░%X%%D%▒%X%%G%░%X%   %C%██%X%%D%▒▒▒%X%  %D%▒▒%X%   %C%▓%X%%D%▒%X%%C%█%X%%G%░%X%   %G%░%X% %D%▒%X%%G%░%X%   %G%░%X%  %G%░░%X% %D%▒%X%%G%░%X%%D%▒%X%%G%░%X%%D%▒%X%%G%░%X% %G%░%X%%D%▒%X%%C%▓%X%%D%▒%X% %D%▒%X% %D%▒%X% %D%▒%X% %D%▒%X%%C%▓%X%%D%▒%X% %D%▒%X% %G%░░░%X% %D%▒%X%%G%░%X% %G%░%X%
+echo          %G%░%X% %D%▒%X%  %D%▒%X%   %G%░%X% %D%▒%X% %D%▒%X%%G%░%X% %C%▓██%X% %G%░%X%%D%▒%X%%G%░%X%   %D%▒%X%   %D%▒▒%X% %G%░%X%   %G%░%X%  %G%░%X%      %G%░%X%  %G%░%X% %D%▒%X% %D%▒%X%%G%░%X% %G%░░%X%%D%▒%X%%G%░%X% %G%░%X% %G%░%X% %G%░%X% %G%░%X%%D%▒%X%  %G%░%X% %G%░%X% %G%░%X% %G%░%X%  %G%░%X%
+echo          %G%░%X% %G%░%X%  %G%░%X% %G%░%X% %G%░%X% %G%░%X% %D%▒%X%  %D%▒%X% %D%▒%X% %G%░░%X%    %G%░%X%   %D%▒%X%      %G%░%X%      %G%░%X%   %G%░%X% %G%░%X% %G%░%X% %D%▒%X%   %G%░░░%X% %G%░%X% %G%░%X% %G%░%X%  %G%░%X%  %G%░%X%     %G%░%X%
+echo            %G%░%X%        %G%░%X% %G%░%X%  %G%░%X% %G%░%X%           %G%░%X%  %G%░%X%          %G%░%X%       %G%░%X% %G%░%X%     %G%░%X%           %G%░%X%     %G%░%X%  %G%░%X%
+echo          %G%░%X%               %G%░%X% %G%░%X%
 echo(
-echo    %G%------------------------------------------------------------------------------------------------------------------------%X%
-echo                                              %G%MOUSE PANEL v1.1  -  doyatweaks.store%X%
+echo    %G%--------------------------------------------------------------------------------------------%X%
+echo                                %G%MOUSE PANEL v1.1  -  doyatweaks.store%X%
 echo(
 echo(
-echo                         %C%[1]%X% %W%Mouse Acceleration%X%        %C%[2]%X% %W%Extra Tweaks%X%        %C%[3]%X% %W%Mouse Data Queue Size%X%
+echo            %C%[1]%X% %W%Mouse Acceleration%X%       %C%[2]%X% %W%Extra Tweaks%X%       %C%[3]%X% %W%Mouse Data Queue Size%X%
 echo(
-echo                                   %C%[4]%X% %W%USB Power Saving%X%                %C%[5]%X% %W%Polling Rate%X%
+echo                      %C%[4]%X% %W%USB Power Saving%X%              %C%[5]%X% %W%Polling Rate%X%
 echo(
-echo                                   %C%[S]%X% %W%Show My Settings%X%                %C%[R]%X% %W%Restore Old Settings%X%
+echo                      %C%[S]%X% %W%Show My Settings%X%              %C%[R]%X% %W%Restore Old Settings%X%
 echo(
 echo(
-echo                              %C%[D]%X% %G%Discord%X%     %C%[U]%X% %G%Doya Tweaks Ultimate%X%     %C%[Y]%X% %G%YouTube%X%     %C%[Q]%X% %G%Quit%X%
+echo                  %C%[D]%X% %G%Discord%X%    %C%[U]%X% %G%Doya Tweaks Ultimate%X%    %C%[Y]%X% %G%YouTube%X%    %C%[Q]%X% %G%Quit%X%
 echo(
-echo    %G%------------------------------------------------------------------------------------------------------------------------%X%
+echo    %G%--------------------------------------------------------------------------------------------%X%
 echo(
 set "choice="
 set /p "choice=   %W%Choose an option:%X% "
