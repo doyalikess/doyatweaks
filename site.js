@@ -92,7 +92,7 @@
         tags: ['Settings', 'FPS'],
         added: '2026-12-18',
         videoUrl: 'https://www.youtube.com/watch?v=ZC6AJPc2Ch0',
-        downloadUrl: 'https://gofile.io/d/Wyc0gkDw'
+        downloadUrl: 'https://doyatweaks.store/downloads/GameUserSettings.ini'
       }
     ];
     /* ===================================================================== */
