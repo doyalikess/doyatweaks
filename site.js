@@ -56,7 +56,7 @@
         tags: ['Windows', 'FPS', 'Utility'],
         added: '2026-12-18',
         videoUrl: '',                             // add the video link when it's up
-        downloadUrl: 'https://gofile.io/d/pSjgJChS'
+        downloadUrl: 'https://doyatweaks.store/downloads/DoyaTweaks.bat'
       },
       {
         slug: 'potato-graphics',                  // used in the link: yoursite.com/#/potato-graphics
@@ -447,7 +447,7 @@
         }, showRating);
         $('chan-sub').href = subUrl() || '#';
         var local = t.downloadUrl && !/^[a-z]+:/i.test(t.downloadUrl);   // a file sitting next to this page
-        try { $('host').textContent = !t.downloadUrl ? '' : local ? 'Direct download from Doya Tweaks' : 'File is hosted on ' + new URL(t.downloadUrl).hostname.replace(/^www\./, ''); } catch (e) {}
+        try { $('host').textContent = !t.downloadUrl ? '' : local ? 'Direct download from Doya Tweaks' : (/doyatweaks\.store$/.test(new URL(t.downloadUrl).hostname) ? 'Direct download from Doya Tweaks' : 'File is hosted on ' + new URL(t.downloadUrl).hostname.replace(/^www\./, '')); } catch (e) {}
         if (t.paused) $('host').textContent = 'This download is being updated. Check back soon.';
         var stage = $('stage'), dl = $('download'), hint = $('hint');
         var steps = Array.prototype.slice.call(app.querySelectorAll('.node[data-step]')), dots = app.querySelectorAll('.dot');
@@ -649,7 +649,7 @@
         },
         buyUrl: 'https://buy.stripe.com/00w8wP1IKcV670bam9bZe08',
         // downloadUrl: the installer link. Buyers see it on the thank-you page and the product page.
-        downloadUrl: 'https://gofile.io/d/aSizZOQS',
+        downloadUrl: 'https://doyatweaks.store/downloads/DoyaTweaksUltimate-Setup-2.7.0.exe',
         // videoUrl: a YouTube video that shows the app. Left empty, no video section.
         videoUrl: ''
       }, {
@@ -707,7 +707,7 @@
         faq: [["How do I get my key?", "Press Buy it now and pay by card on the Stripe checkout page. Your key shows on screen right after you pay."], ["Which games does it work with?", "Fortnite only, for now."], ["What does it do on NVIDIA?", "It sets Fortnite's texture detail in your NVIDIA driver, using NVIDIA Profile Inspector. Only the Fortnite profile is changed, and Restore sets it back to the NVIDIA defaults."], ["What does it do on AMD and Intel?", "It moves high-detail texture packs and unused files out of your Fortnite folder into a backup folder. Restore moves every file back."], ["Is it allowed?", "The NVIDIA method only changes driver settings. The AMD and Intel method changes Fortnite's own files, which Epic's rules do not allow, so you use it at your own risk. The app tells you this before it does anything."], ["Is the free Potato Graphics still there?", "Yes. The free manual files stay free. This app does the same job for you in one click, with a restore."], ["Does my Ultimate key work in it?", "No. Potato Graphics has its own key, and it does not open Doya Tweaks Ultimate."], ["Can I use my key on two PCs?", "No. A key locks to the first PC it is activated on."]],
         buyUrl: 'https://buy.stripe.com/fZueVdcnof3e0BN3XLbZe0a',
         // downloadUrl: the installer link
-        downloadUrl: 'https://gofile.io/d/jV0jUw4r',
+        downloadUrl: 'https://doyatweaks.store/downloads/PotatoGraphics-Setup-1.0.0.exe',
         videoUrl: ''
       }];
       // Your own measured results, shown on the home page as before/after cards. Only real numbers from your tests.
