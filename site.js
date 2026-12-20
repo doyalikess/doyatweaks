@@ -531,7 +531,8 @@
           if (t.paused) { toast('This download is being updated. Check back soon.'); return; }
           if (!t.downloadUrl) { toast('Download link not set yet (add downloadUrl in TWEAKS)'); return; }
           track('download', t.slug);
-          if (local) { var a = document.createElement('a'); a.href = t.downloadUrl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Downloading ' + t.title); return; }
+          var onSite = local; try { onSite = onSite || /(^|\.)doyatweaks\.store$/.test(new URL(t.downloadUrl).hostname); } catch (e) {}
+          if (onSite) { var a = document.createElement('a'); a.href = t.downloadUrl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Downloading ' + t.title); return; }
           window.location.href = t.downloadUrl;
         });
 
