@@ -41,8 +41,8 @@
     // One block per tweak. Copy a block to add another tweak later.
     var TWEAKS = [
       {
-        slug: 'nvidia-tweaking-panel',
-        title: 'NVIDIA Tweaking Panel',
+        slug: 'nvidia-tweaking-pack',
+        title: 'NVIDIA Tweaking Pack',
         blurb: 'NVIDIA tweaks for NVIDIA graphics cards, aimed at more FPS and less input delay.',
         tags: ['NVIDIA', 'GPU', 'FPS'],
         added: '2026-12-18',
@@ -223,7 +223,9 @@
       function subUrl() { return CONFIG.channelUrl ? CONFIG.channelUrl + (CONFIG.channelUrl.indexOf('?') < 0 ? '?sub_confirmation=1' : '') : ''; }
       function load(slug) { try { var s = JSON.parse(localStorage.getItem('doya_gate_' + slug) || '{}'); return { sub: !!s.sub, like: !!s.like }; } catch (e) { return { sub: false, like: false }; } }
       function save(slug, st) { try { localStorage.setItem('doya_gate_' + slug, JSON.stringify(st)); } catch (e) {} }
-      function find(slug) { return TWEAKS.filter(function (t) { return t.slug === slug; })[0]; }
+      // old addresses that still have to open the right tweak (links in videos and chats)
+      var OLD_SLUGS = { 'nvidia-tweaking-panel': 'nvidia-tweaking-pack' };
+      function find(slug) { slug = OLD_SLUGS[slug] || slug; return TWEAKS.filter(function (t) { return t.slug === slug; })[0]; }
 
       function splitTitle(text, hlFrom, hlTo) {
         var i = 0;
