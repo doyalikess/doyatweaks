@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul 2>&1
-title Doya Mouse Panel v1.0
+title Doya Mouse Panel v1.1
 setlocal EnableExtensions DisableDelayedExpansion
 
 rem ======================================================================
-rem   DOYA MOUSE PANEL v1.0
+rem   DOYA MOUSE PANEL v1.1
 rem   Free mouse tweaking tool by Doya Tweaks  -  doyatweaks.store
 rem
 rem   - Before it changes anything it saves your current mouse settings,
@@ -33,13 +33,14 @@ if not exist "%ROOT%" mkdir "%ROOT%" >nul 2>&1
 rem ---- colours ----
 for /f %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
 set "C=%ESC%[96m"
+set "D=%ESC%[36m"
 set "W=%ESC%[97m"
 set "G=%ESC%[90m"
 set "OK=%ESC%[92m"
 set "BAD=%ESC%[91m"
 set "Y=%ESC%[93m"
 set "X=%ESC%[0m"
-mode con: cols=96 lines=36 >nul 2>&1
+mode con: cols=128 lines=36 >nul 2>&1
 
 rem ---- power setting ids: USB settings > USB selective suspend ----
 set "SUB_USB=2a737441-1930-4402-8d77-b2bebba308a3"
@@ -52,33 +53,36 @@ if not exist "%BK_CLASS%" reg export "HKLM\SYSTEM\CurrentControlSet\Services\mou
 :main
 cls
 echo(
-echo %C%          ████   ███  █   █  ███      █   █  ███  █   █  ████ █████%X%
-echo %C%          █   █ █   █  █ █  █   █     ██ ██ █   █ █   █ █     █%X%
-echo %C%          █   █ █   █   █   █████     █ █ █ █   █ █   █  ███  ████%X%
-echo %C%          █   █ █   █   █   █   █     █   █ █   █ █   █     █ █%X%
-echo %C%          ████   ███    █   █   █     █   █  ███   ███  ████  █████%X%
+echo     %C%▄▄▄▄▄▄▄▄▄▄%X%   %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄%X%         %C%▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%       %C%▄▄%X%       %C%▄▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄%X%         %C%▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%  %C%▄▄▄▄▄▄▄▄▄▄▄%X%
+echo    %C%▐%X%%D%░░░░░░░░░░%X%%C%▌%X% %C%▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░░%X%%C%▌%X%     %C%▐%X%%D%░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
+echo    %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%%D%░%X%%C%▌%X%   %C%▐%X%%D%░%X%%C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X% %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X%
+echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%          %C%▐%X%%D%░%X%%C%▌%X%
+echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▐%X%%D%░%X%%C%▌%X% %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X% %C%▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X%
+echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%  %C%▐%X%%D%░%X%%C%▌%X%  %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
+echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X% %C%▀▀▀▀█%X%%D%░%X%%C%█▀▀▀▀%X% %C%▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%   %C%▀%X%   %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X% %C%▀▀▀▀▀▀▀▀▀█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▀▀▀▀▀▀▀▀▀%X%
+echo    %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%          %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%▌%X%
+echo    %C%▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌%X% %C%▄▄▄▄▄▄▄▄▄█%X%%D%░%X%%C%▌▐%X%%D%░%X%%C%█▄▄▄▄▄▄▄▄▄%X%
+echo    %C%▐%X%%D%░░░░░░░░░░%X%%C%▌%X% %C%▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌%X%     %C%▐%X%%D%░%X%%C%▌%X%       %C%▐%X%%D%░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌▐%X%%D%░░░░░░░░░░░%X%%C%▌%X%
+echo     %C%▀▀▀▀▀▀▀▀▀▀%X%   %C%▀▀▀▀▀▀▀▀▀▀▀%X%       %C%▀%X%       %C%▀%X%         %C%▀%X%       %C%▀%X%         %C%▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%  %C%▀▀▀▀▀▀▀▀▀▀▀%X%
+echo    
 echo(
-echo %G%      ----------------------------------------------------------------------------%X%
-echo %G%                         MOUSE PANEL v1.0   ·   doyatweaks.store%X%
+echo    %G%------------------------------------------------------------------------------------------------------------------------%X%
+echo                                              %G%MOUSE PANEL v1.1  -  doyatweaks.store%X%
 echo(
 echo(
-echo      %C%[1]%X% %W%1:1 Mouse Aim%X%              %G%Turns mouse acceleration off%X%
+echo                         %C%[1]%X% %W%Mouse Acceleration%X%        %C%[2]%X% %W%Extra Tweaks%X%        %C%[3]%X% %W%Mouse Data Queue Size%X%
 echo(
-echo      %C%[2]%X% %W%Extra Mouse Tweaks%X%         %G%No trails, no hover delay, no snap-to%X%
+echo                                   %C%[4]%X% %W%USB Power Saving%X%                %C%[5]%X% %W%Polling Rate%X%
 echo(
-echo      %C%[3]%X% %W%Mouse Data Queue Size%X%      %G%Advanced: pick a smaller input buffer%X%
+echo                                   %C%[S]%X% %W%Show My Settings%X%                %C%[R]%X% %W%Restore Old Settings%X%
 echo(
-echo      %C%[4]%X% %W%USB Power Saving Off%X%       %G%Stops Windows putting your mouse to sleep%X%
 echo(
-echo      %C%[5]%X% %W%Polling Rate%X%               %G%How to check and set it the safe way%X%
+echo                              %C%[D]%X% %G%Discord%X%     %C%[U]%X% %G%Doya Tweaks Ultimate%X%     %C%[Y]%X% %G%YouTube%X%     %C%[Q]%X% %G%Quit%X%
 echo(
-echo      %C%[S]%X% %W%Show my settings%X%           %C%[R]%X% %W%Restore my old settings%X%
-echo(
-echo %G%      ----------------------------------------------------------------------------%X%
-echo      %C%[D]%X% Discord     %C%[Y]%X% YouTube     %C%[U]%X% Doya Tweaks Ultimate     %C%[Q]%X% Quit
+echo    %G%------------------------------------------------------------------------------------------------------------------------%X%
 echo(
 set "choice="
-set /p "choice=     Choose an option: "
+set /p "choice=   %W%Choose an option:%X% "
 if /i "%choice%"=="1" goto accel
 if /i "%choice%"=="2" goto extras
 if /i "%choice%"=="3" goto queue
