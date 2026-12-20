@@ -41,13 +41,22 @@
     // One block per tweak. Copy a block to add another tweak later.
     var TWEAKS = [
       {
+        slug: 'doya-mouse-panel',
+        title: 'Doya Mouse Panel',
+        blurb: 'A free mouse script: acceleration off for 1:1 aim, extra mouse tweaks and USB power saving off, with a restore.',
+        tags: ['Mouse', 'Aim', 'Input'],
+        added: '2026-12-20',
+        videoUrl: '',                             // add the video link when it's up
+        downloadUrl: 'https://doyatweaks.store/downloads/DoyaMousePanel.bat'
+      },
+      {
         slug: 'nvidia-tweaking-pack',
         title: 'NVIDIA Tweaking Pack',
         blurb: 'NVIDIA tweaks for NVIDIA graphics cards, aimed at more FPS and less input delay.',
         tags: ['NVIDIA', 'GPU', 'FPS'],
         added: '2026-12-18',
         videoUrl: '',                             // add the video link when it's up
-        downloadUrl: 'https://gofile.io/d/zzUfmPI8'
+        downloadUrl: 'https://doyatweaks.store/downloads/NVIDIA-Tweaking-Pack.zip'
       },
       {
         slug: 'doya-tweaks-utility',
