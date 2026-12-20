@@ -147,27 +147,77 @@
       /* ---- the discount pop-up: shows once per visit, after a random wait, and stays away once closed ---- */
       function promoLink(p) { return p.buyUrl + (p.buyUrl.indexOf('?') < 0 ? '?' : '&') + 'prefilled_promo_code=' + encodeURIComponent(CONFIG.promo.code); }
       function promoInit() {
-        var pr = CONFIG.promo, p = PRODUCTS[0];
-        if (!pr || !pr.code || !p.buyUrl || p.paused) return;
+        var pr = CONFIG.promo, u = PRODUCTS[0], potato = findProduct('potato-graphics-app');
         if (new URLSearchParams(location.search).get('session_id')) return;          // just paid: no offer
-        try { if (localStorage.getItem('doya_promo_closed') === pr.code || sessionStorage.getItem('doya_promo_seen')) return; } catch (e) {}
-        var el = document.createElement('div'); el.className = 'promo'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Discount');
-        el.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button>' +
-          '<span class="pct">' + esc(String(pr.percent)) + '% off</span>' +
-          '<h3>' + esc(p.name || p.title) + '</h3>' +
-          '<p>Use this code at checkout and pay ' + esc(String(pr.percent)) + '% less.</p>' +
-          '<div class="codebox"><b>' + esc(pr.code) + '</b><button type="button" class="cp">Copy</button></div>' +
-          '<a class="btn primary" target="_blank" rel="noopener" href="' + esc(promoLink(p)) + '">Get ' + esc(String(pr.percent)) + '% off</a>';
+        try { if (sessionStorage.getItem('doya_promo_seen')) return; } catch (e) {}
+        var el = document.createElement('div'); el.className = 'promo'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Offer');
         document.body.appendChild(el);
-        function close(forGood) { el.classList.remove('show'); try { if (forGood) localStorage.setItem('doya_promo_closed', pr.code); } catch (e) {} }
-        el.querySelector('.x').addEventListener('click', function () { close(true); });
-        el.querySelector('.btn').addEventListener('click', function () { close(true); });
-        el.querySelector('.cp').addEventListener('click', function () {
-          if (navigator.clipboard) navigator.clipboard.writeText(pr.code).then(function () { toast('Code copied'); }, function () { toast('Select the code and copy it by hand.'); });
-          else toast('Select the code and copy it by hand.');
-        });
-        // somewhere between 8 and 25 seconds after the page opens
-        setTimeout(function () { el.classList.add('show'); track('promo_show', ''); try { sessionStorage.setItem('doya_promo_seen', '1'); } catch (e) {} }, 8000 + Math.random() * 17000);
+        var kind = '';
+        function closed(k) { try { return localStorage.getItem(k === 'potato' ? 'doya_promo_closed_potato' : 'doya_promo_closed') === (k === 'potato' ? '1' : pr.code); } catch (e) { return false; } }
+        function close(forGood) { el.classList.remove('show'); try { if (forGood) localStorage.setItem(kind === 'potato' ? 'doya_promo_closed_potato' : 'doya_promo_closed', kind === 'potato' ? '1' : pr.code); } catch (e) {} }
+
+        // somewhere between 8 and 25 seconds after the page opens. What it offers depends on the page the visitor is on then:
+        // on the free Potato Graphics page it is the one-click Potato Graphics app; everywhere else the Ultimate discount code.
+        setTimeout(function () {
+          var slug = slugNow();
+          if (slug === 'potato-graphics-app') return;                                 // already looking at it
+          if (slug === 'potato-graphics' && potato && !potato.soon && !potato.paused) kind = 'potato';
+          else if (pr && pr.code && u.buyUrl && !u.paused) kind = 'ultimate';
+          else return;
+          if (closed(kind)) return;
+
+          if (kind === 'potato') {
+            el.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button>' +
+              '<span class="pct">One-click version</span>' +
+              '<h3>' + esc(potato.title) + ' app</h3>' +
+              '<p>Does this for you on any graphics card, with a one-click restore. ' + esc(potato.price) + ', lifetime key.</p>' +
+              '<a class="btn primary" href="#/' + esc(potato.slug) + '">See the app</a>';
+            el.querySelector('.btn').addEventListener('click', function () { track('promo_click', 'potato'); close(true); });
+          } else {
+            el.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button>' +
+              '<span class="pct">' + esc(String(pr.percent)) + '% off</span>' +
+              '<h3>' + esc(u.name || u.title) + '</h3>' +
+              '<p>Use this code at checkout and pay ' + esc(String(pr.percent)) + '% less.</p>' +
+              '<div class="codebox"><b>' + esc(pr.code) + '</b><button type="button" class="cp">Copy</button></div>' +
+              '<a class="btn primary" target="_blank" rel="noopener" href="' + esc(promoLink(u)) + '">Get ' + esc(String(pr.percent)) + '% off</a>';
+            el.querySelector('.btn').addEventListener('click', function () { close(true); });
+            el.querySelector('.cp').addEventListener('click', function () {
+              if (navigator.clipboard) navigator.clipboard.writeText(pr.code).then(function () { toast('Code copied'); }, function () { toast('Select the code and copy it by hand.'); });
+              else toast('Select the code and copy it by hand.');
+            });
+          }
+          el.querySelector('.x').addEventListener('click', function () { close(true); });
+          fixLinks(el);
+          el.classList.add('show'); track('promo_show', kind === 'potato' ? 'potato' : '');
+          try { sessionStorage.setItem('doya_promo_seen', '1'); } catch (e) {}
+        }, 8000 + Math.random() * 17000);
+      }
+      /* ---- offers on the free tweak pages.
+              The paid app that does the same job as the free tweak (if there is one) comes first, then Ultimate. ---- */
+      function appFor(t) {
+        // the free Potato Graphics files have a one-click paid app
+        var p = t.slug === 'potato-graphics' ? findProduct('potato-graphics-app') : null;
+        return p && !p.soon && !p.paused ? p : null;
+      }
+      // the small card that appears under the Download button the moment the file is unlocked
+      function afterOffer(t) {
+        var app = appFor(t), p = app || PRODUCTS[0];
+        return '<a class="after-offer" id="after-offer" href="#/' + esc(p.slug) + '">' +
+          '<span><b>' + (app ? 'Want this done in one click?' : 'Want every tweak in one app?') + '</b>' +
+          '<small>' + (app ? 'The ' + esc(app.title) + ' app applies it for you on any graphics card, with a one-click restore. ' + esc(app.price) + ', lifetime key.'
+                           : esc(PRODUCTS[0].title) + ': 202 tweaks with one-click undo and a built-in benchmark. ' + esc(PRODUCTS[0].price) + ', lifetime key.') + '</small></span>' +
+          '<span class="go">' + (app ? 'See the app' : 'See Ultimate') + ARROW + '</span></a>';
+      }
+      // the wide strips at the bottom of the page
+      function offerStrips(t) {
+        var app = appFor(t), u = PRODUCTS[0], out = '';
+        if (app) out += '<a class="upsell reveal" href="#/' + esc(app.slug) + '">' +
+          '<span><b>Skip the manual steps</b><small>The ' + esc(app.title) + ' app finds your graphics card and Fortnite by itself and applies potato graphics in one click. Turn it off again any time. ' + esc(app.price) + ', one payment.</small></span>' +
+          '<span class="btn primary sm">See the app' + ARROW + '</span></a>';
+        out += '<a class="upsell reveal" href="#/ultimate"' + (app ? ' style="margin-top:14px"' : '') + '>' +
+          '<span><b>Want every tweak in one app?</b><small>' + esc(u.title) + ' has 202 tweaks with a one-click undo, a per-game boost and a built-in benchmark. ' + esc(u.price) + ', one payment.</small></span>' +
+          '<span class="btn ' + (app ? '' : 'primary ') + 'sm">See Ultimate' + ARROW + '</span></a>';
+        return out;
       }
       function vid(url) { var m = (url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
       function subUrl() { return CONFIG.channelUrl ? CONFIG.channelUrl + (CONFIG.channelUrl.indexOf('?') < 0 ? '?sub_confirmation=1' : '') : ''; }
@@ -376,14 +426,12 @@
                   '<span class="node-text"><h3 id="dl-label">Download</h3><p id="dl-desc"></p></span>' +
                   '<span class="pill" id="dl-pill">Locked</span><span class="sheen"></span></button>' +
                 '<p class="hint" id="hint" role="status" aria-live="polite"></p>' +
+                afterOffer(t) +
                 '<p class="host" id="host"></p>' +
                 '<div class="rate-box"><div><b>Rate this tweak</b><small id="rate-now">No ratings yet</small></div><div class="rate-pick" id="rate-pick"></div></div>' +
               '</aside>' +
             '</div>' +
-            '<a class="upsell reveal" href="#/ultimate">' +
-              '<span><b>Want every tweak in one app?</b><small>Doya Tweaks Ultimate has 202 tweaks with a one-click undo, a per-game boost and a built-in benchmark. ' + esc(PRODUCTS[0].price) + ', one payment.</small></span>' +
-              '<span class="btn primary sm">See Ultimate' + ARROW + '</span>' +
-            '</a>' +
+            offerStrips(t) +
           '</section>';
 
         logos(app); reveals(app);
@@ -444,6 +492,7 @@
           $('dl-desc').textContent = ready ? 'Your file is ready' : 'Finish both steps first';
           hint.classList.toggle('ok', ready);
           hint.textContent = ready ? 'Unlocked. Thanks for the support!' : n === 1 ? 'One more step to go.' : '';
+          var offer = $('after-offer'); if (offer) offer.classList.toggle('show', ready);
           if (ready && celebrate) setTimeout(function () { burst(dl); }, 350);
         }
 

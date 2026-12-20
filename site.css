@@ -833,6 +833,15 @@
     .ty-key span.wait { color: var(--dim); animation: breathe2 1.4s ease-in-out infinite; }
     .ty .pm-step { text-align: left; }
     .pm-steps[hidden] { display: none; }
+    /* the offer that appears under the Download button once the file is unlocked */
+    .after-offer { display: none; flex-direction: column; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 13px 15px; border-radius: 16px; text-decoration: none; color: inherit; background: linear-gradient(120deg, rgba(var(--accent-rgb), .13), rgba(var(--accent-rgb), .03)); border: 1px solid rgba(var(--accent-rgb), .38); transition: border-color .3s, transform .3s var(--ease); }
+    .after-offer.show { display: flex; animation: offerIn .7s var(--ease) both; }
+    .after-offer:hover { border-color: rgba(var(--accent-rgb), .7); transform: translateY(-2px); }
+    .after-offer b { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+    .after-offer small { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .after-offer .go { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    @keyframes offerIn { from { opacity: 0; transform: translateY(10px); } }
+    .calm .after-offer.show { animation: none; }
     .upsell { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 26px; padding: 18px 22px; border-radius: 20px; background: linear-gradient(120deg, rgba(var(--accent-rgb), .09), rgba(14,18,25,.8) 60%); border: 1px solid rgba(var(--accent-rgb), .22); transition: border-color .4s, transform .6s var(--ease), opacity 1s var(--ease), filter 1s var(--ease); }
     .upsell:hover { border-color: rgba(var(--accent-rgb), .5); transform: translateY(-3px); }
     .upsell b { display: block; font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; }
