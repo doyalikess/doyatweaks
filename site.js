@@ -169,8 +169,8 @@
           if (kind === 'potato') {
             el.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button>' +
               '<span class="pct">One-click version</span>' +
-              '<h3>' + esc(potato.title) + ' app</h3>' +
-              '<p>Does this for you on any graphics card, with a one-click restore. ' + esc(potato.price) + ', lifetime key.</p>' +
+              '<h3>' + esc(potato.title) + '</h3>' +
+              '<p>An app that does this for you on any graphics card, with a one-click restore. ' + esc(potato.price) + ', lifetime key.</p>' +
               '<a class="btn primary" href="#/' + esc(potato.slug) + '">See the app</a>';
             el.querySelector('.btn').addEventListener('click', function () { track('promo_click', 'potato'); close(true); });
           } else {
@@ -204,7 +204,7 @@
         var app = appFor(t), p = app || PRODUCTS[0];
         return '<a class="after-offer" id="after-offer" href="#/' + esc(p.slug) + '">' +
           '<span><b>' + (app ? 'Want this done in one click?' : 'Want every tweak in one app?') + '</b>' +
-          '<small>' + (app ? 'The ' + esc(app.title) + ' app applies it for you on any graphics card, with a one-click restore. ' + esc(app.price) + ', lifetime key.'
+          '<small>' + (app ? esc(app.title) + ' is an app that applies it for you on any graphics card, with a one-click restore. ' + esc(app.price) + ', lifetime key.'
                            : esc(PRODUCTS[0].title) + ': 202 tweaks with one-click undo and a built-in benchmark. ' + esc(PRODUCTS[0].price) + ', lifetime key.') + '</small></span>' +
           '<span class="go">' + (app ? 'See the app' : 'See Ultimate') + ARROW + '</span></a>';
       }
@@ -212,7 +212,7 @@
       function offerStrips(t) {
         var app = appFor(t), u = PRODUCTS[0], out = '';
         if (app) out += '<a class="upsell reveal" href="#/' + esc(app.slug) + '">' +
-          '<span><b>Skip the manual steps</b><small>The ' + esc(app.title) + ' app finds your graphics card and Fortnite by itself and applies potato graphics in one click. Turn it off again any time. ' + esc(app.price) + ', one payment.</small></span>' +
+          '<span><b>Skip the manual steps</b><small>' + esc(app.title) + ' is an app that finds your graphics card and Fortnite by itself and applies potato graphics in one click. Turn it off again any time. ' + esc(app.price) + ', one payment.</small></span>' +
           '<span class="btn primary sm">See the app' + ARROW + '</span></a>';
         out += '<a class="upsell reveal" href="#/ultimate"' + (app ? ' style="margin-top:14px"' : '') + '>' +
           '<span><b>Want every tweak in one app?</b><small>' + esc(u.title) + ' has 202 tweaks with a one-click undo, a per-game boost and a built-in benchmark. ' + esc(u.price) + ', one payment.</small></span>' +
@@ -682,9 +682,9 @@
         videoUrl: ''
       }, {
         slug: 'potato-graphics-app',
-        title: 'Potato Graphics',
-        name: 'Potato Graphics',
-        // the name of the program, used on the thank-you page
+        title: 'Potato Graphics Pro',
+        name: 'Potato Graphics Pro',
+        // the name the program itself shows in its window, used on the thank-you page
         appName: 'Potato Graphics',
         // keys for this product start with this (the thank-you page uses it to show the right steps)
         keyPrefix: 'SPUD-',
@@ -694,8 +694,8 @@
         flag: 'Any GPU',
         price: '$10',
         priceNote: 'One payment. Lifetime key for one PC.',
-        blurb: 'One-click potato graphics for Fortnite on NVIDIA, AMD and Intel.',
-        tagline: 'Potato graphics for any graphics card. One click.',
+        blurb: 'The one-click app: potato graphics for Fortnite on NVIDIA, AMD and Intel.',
+        tagline: 'The app that does potato graphics for you. Any graphics card, one click.',
         tags: ['Fortnite', 'Any GPU', 'Restore'],
         box: 'shots/box-potato.webp',
         shots: [],
