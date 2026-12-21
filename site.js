@@ -382,7 +382,9 @@
       function detail(t) {
         document.title = t.title + ' — Doya Tweaks';
         var id = vid(t.videoUrl), state = load(t.slug), lastCount = -1;
-        timers[t.slug] = timers[t.slug] || {};
+        timers[t.slug] = {};
+        // a step only counts after the visitor has been away on YouTube for at least AWAY_MIN seconds
+        var AWAY_MIN = 3, redo = {}, away = { key: null, hiddenAt: 0, timer: 0, never: {} };
 
         function step(key, num, title, desc, iconA, delay) {
           return '<button type="button" class="node" data-step="' + key + '">' +
@@ -490,7 +492,8 @@
             var isNext = !done && !pending && !nextMarked; if (!done) nextMarked = true;
             el.classList.toggle('next', isNext);
             
-            el.querySelector('.pill').textContent = done ? 'Done' : pending ? pend[key] + 's' : 'Open';
+            el.classList.toggle('redo', !done && !pending && !!redo[key]);
+            el.querySelector('.pill').textContent = done ? 'Done' : pending ? 'On YouTube' : redo[key] ? 'Redo' : 'Open';
             el.querySelector('.go-label').textContent = done ? 'Open again' : pending ? 'Checking…' : openLabel[key];
           });
           var ready = n === 2;
@@ -502,27 +505,53 @@
           $('dl-label').textContent = ready ? 'Download now' : 'Download';
           $('dl-desc').textContent = ready ? 'Your file is ready' : 'Finish both steps first';
           hint.classList.toggle('ok', ready);
-          hint.textContent = ready ? 'Unlocked. Thanks for the support!' : n === 1 ? 'One more step to go.' : '';
+          if (!hint.dataset.msg) hint.textContent = ready ? 'Unlocked. Thanks for the support!' : n === 1 ? 'One more step to go.' : '';
           var offer = $('after-offer'); if (offer) offer.classList.toggle('show', ready);
           if (ready && celebrate) setTimeout(function () { burst(dl); }, 350);
         }
+
+        function doWhat(key) { return key === 'sub' ? 'Subscribe' : 'Like the video'; }
+        function finish(key, ok, why) {
+          timers[t.slug][key] = 0; clearTimeout(away.timer); away.key = null; away.hiddenAt = 0;
+          if (ok) {
+            redo[key] = false; delete hint.dataset.msg;
+            state = load(t.slug); state[key] = true; save(t.slug, state); render(true);
+            if (state.sub && state.like) track('unlock', t.slug);
+          } else {
+            redo[key] = true; hint.dataset.msg = '1'; hint.classList.remove('ok'); hint.textContent = why;
+            render(); toast(why);
+          }
+        }
+        function onVis() {
+          if (!document.body.contains(dl)) { document.removeEventListener('visibilitychange', onVis); return; }
+          if (!away.key) return;
+          if (document.hidden) { away.hiddenAt = Date.now(); return; }
+          if (!away.hiddenAt) return;
+          var secs = (Date.now() - away.hiddenAt) / 1000, key = away.key;
+          if (secs >= AWAY_MIN) finish(key, true);
+          else finish(key, false, 'You were back after ' + Math.max(1, Math.round(secs)) + 's. ' + doWhat(key) + ' on YouTube, then come back here. Press Redo to try again.');
+        }
+        document.addEventListener('visibilitychange', onVis);
 
         steps.forEach(function (el) {
           el.addEventListener('click', function () {
             var key = el.dataset.step, pend = timers[t.slug];
             if (links[key]) window.open(links[key], '_blank', 'noopener');
             else toast(key === 'sub' ? 'Channel link not set yet (add channelUrl in CONFIG)' : 'Video link not set yet (add videoUrl in TWEAKS)');
-            if (state[key] || pend[key] > 0) return;
-            pend[key] = CONFIG.waitSeconds;
-            track(key === 'sub' ? 'sub' : 'like', t.slug);
-            el.style.setProperty('--wait', CONFIG.waitSeconds + 's');
+            if (state[key]) return;
+            if (away.key && away.key !== key) pend[away.key] = 0;
+            if (!redo[key] && !pend[key]) track(key === 'sub' ? 'sub' : 'like', t.slug);
+            pend[key] = 1; away.key = key; away.hiddenAt = document.hidden ? Date.now() : 0;
+            delete hint.dataset.msg;
             render();
-            var iv = setInterval(function () {
-              pend[key]--;
-              if (pend[key] > 0) { render(); return; }
-              clearInterval(iv); state = load(t.slug); state[key] = true; save(t.slug, state); render(true);
-              if (state.sub && state.like) track('unlock', t.slug);
-            }, 1000);
+            clearTimeout(away.timer);
+            // YouTube never opened (the page was never left): ask again once, then let it count
+            away.timer = setTimeout(function () {
+              if (away.key !== key || away.hiddenAt) return;
+              away.never[key] = (away.never[key] || 0) + 1;
+              if (away.never[key] >= 2) finish(key, true);
+              else finish(key, false, 'YouTube did not open. Press Redo and ' + doWhat(key).toLowerCase() + ' there.');
+            }, 15000);
           });
         });
 
@@ -542,8 +571,9 @@
       /* ============================ SUPPORT ============================ */
       // Questions and answers shown on the Support page. Edit, add or remove freely.
       var FAQ = [
-        ['How do I get a download?', 'Open a tweak, press Open on step 01 and subscribe, then press Open on step 02 and like the video. Each step ticks off a few seconds after you open it, and then the download button unlocks.'],
-        ['The download button still says locked', 'Both steps need to show Done. Press Open on each one and wait for its countdown to finish. If you refreshed the page mid-countdown, press Open again.'],
+        ['How do I get a download?', 'Open a tweak, press Open on step 01 and subscribe on YouTube, then press Open on step 02 and like the video. Each step ticks off when you come back to this page, and then the download button unlocks.'],
+        ['A step says Redo', 'You came back from YouTube in under 3 seconds. Press Redo, subscribe or like on YouTube, then come back.'],
+        ['The download button still says locked', 'Both steps need to show Done. Press Open on each one, do it on YouTube and come back to this page.'],
         ['Is it really free?', 'Yes. Every tweak here is free. The sub and the like are how you support the channel.'],
         ['The video will not play on the page', 'Press Watch on YouTube under the video and it opens there instead.'],
         ['A download link is broken or the file is gone', 'Tell us in the Discord which tweak it is and it will get fixed.'],

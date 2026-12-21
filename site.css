@@ -333,7 +333,10 @@
 
     .wait { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left; box-shadow: 0 0 14px rgba(var(--accent-rgb), .8); }
     .node.pending { cursor: progress; border-color: rgba(var(--accent-rgb), .3); }
-    .node.pending .wait { animation: fill var(--wait, 8s) linear forwards; }
+    .node.pending .wait { animation: none; }
+    .node.redo { border-color: rgba(255, 196, 90, .45); }
+    .panel .node.redo .pill { color: #1a1200; background: #ffc45a; border-color: transparent; box-shadow: 0 6px 20px -6px rgba(255, 196, 90, .6); }
+    .hint[data-msg] { color: #ffc45a; }
     .node.pending .pill { color: var(--accent); border-color: rgba(var(--accent-rgb), .3); background: rgba(var(--accent-rgb), .07); }
     .node.pending .icon { animation: bob 1.4s ease-in-out infinite; }
     @keyframes fill { to { transform: scaleX(1); } }
