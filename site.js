@@ -552,12 +552,14 @@
       var DISCORD = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.6A17 17 0 0 0 15.400 4.300l-.5 1a15.700 15.700 0 0 0-5.800 0l-.5-1A17 17 0 0 0 4.400 5.600C1.700 9.600 1 13.500 1.300 17.400a17.200 17.200 0 0 0 5.200 2.600l1.100-1.800a11 11 0 0 1-1.800-.9l.4-.3a12.200 12.200 0 0 0 11.600 0l.4.3c-.6.4-1.200.7-1.800.9l1.100 1.800a17.200 17.200 0 0 0 5.200-2.600c.4-4.500-.7-8.400-3.100-11.800zM8.700 15.100c-1 0-1.900-1-1.900-2.200s.8-2.200 1.900-2.200 1.900 1 1.900 2.200-.8 2.200-1.900 2.200zm6.600 0c-1 0-1.900-1-1.900-2.200s.8-2.200 1.900-2.200 1.900 1 1.900 2.200-.8 2.200-1.900 2.200z"/></svg>';
       /* ---- reviews: written by buyers, checked against their license key on the key server ---- */
       var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      var KEY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M15 8l2 2"/></svg>';
       var RV_NAMES = { ultimate: 'Doya Tweaks Ultimate', potato: 'Potato Graphics Pro', personal: 'Personal Optimization' };
       var RV_SLUG = { ultimate: 'ultimate', potato: 'potato-graphics-app', personal: 'personal-optimization' };
       var RV_ERRORS = {
         key: 'That does not look like a key. Copy it from your thank-you page or from the app.',
-        notbought: 'We could not find a paid order for that key. Only buyers can write a review.',
+        notbought: 'We could not find that key. Copy it exactly from your thank-you page or from the app.',
         revoked: 'That key was refunded or turned off, so it cannot leave a review.',
+        notused: 'Activate this key in the app first, then come back and write your review.',
         short: 'Write a little more (at least 10 letters).',
         long: 'Keep it under 600 letters.',
         link: 'Links are not allowed in reviews.',
@@ -576,20 +578,20 @@
         app.innerHTML =
           '<section class="rv wrap">' +
             '<div class="tag rise"><i></i>Reviews</div>' +
-            '<h1 aria-label="What buyers say"><span aria-hidden="true">' + splitTitle('What buyers say', 1) + '</span></h1>' +
-            '<p class="lede rise" style="--d:.4s">Every review here comes from someone who paid. The key server checks their license key before a review goes up, and a refund takes it down.</p>' +
+            '<h1 aria-label="What people say"><span aria-hidden="true">' + splitTitle('What people say', 1) + '</span></h1>' +
+            '<p class="lede rise" style="--d:.4s">Every review here comes from a real license key, checked by the key server. <b>Verified purchase</b> means the key was bought on this site; <b>Key from Doya</b> means it was given out by Doya.</p>' +
             '<div class="rv-sum rise" style="--d:.5s" id="rv-sum"><span class="rv-wait">Loading reviews…</span></div>' +
             '<div class="rv-cols">' +
               '<div><div class="rv-filter" id="rv-filter" role="tablist"></div><div class="rv-list" id="rv-list"></div></div>' +
               '<form class="rv-form reveal" id="rv-form" novalidate>' +
                 '<h2>Write a review</h2>' +
-                '<p class="rv-note">Bought something? Paste your license key so we know you are a buyer. Your key is only checked, never shown.</p>' +
+                '<p class="rv-note">Paste your license key so we know it is real. Your key is only checked, never shown.</p>' +
                 '<label class="rv-lab" for="rv-key">License key</label>' +
                 '<input class="rv-in mono" id="rv-key" autocomplete="off" spellcheck="false" placeholder="DOYA-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="64">' +
                 '<span class="rv-lab">Your rating</span>' +
                 '<div class="rate-pick rv-stars" id="rv-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg></button>'; }).join('') + '</div>' +
                 '<label class="rv-lab" for="rv-name">Name <small>(optional)</small></label>' +
-                '<input class="rv-in" id="rv-name" autocomplete="nickname" maxlength="24" placeholder="Shown as Verified buyer if empty">' +
+                '<input class="rv-in" id="rv-name" autocomplete="nickname" maxlength="24" placeholder="Leave empty to stay anonymous">' +
                 '<label class="rv-lab" for="rv-text">Your review</label>' +
                 '<textarea class="rv-in" id="rv-text" rows="5" maxlength="600" placeholder="What did it do for your PC or your game?"></textarea>' +
                 '<div class="rv-row"><small id="rv-count">0 / 600</small><button type="submit" class="btn primary sm" id="rv-send">Post review</button></div>' +
@@ -627,9 +629,9 @@
           var list = d.reviews.filter(function (r) { return want === 'all' || r.product === want; });
           $('rv-list').innerHTML = list.length ? list.map(function (r) {
             return '<article class="rv-card">' +
-              '<div class="rv-top">' + starsHtml(r.stars) + '<span class="rv-ver">' + CHECK_SVG + 'Verified purchase</span></div>' +
+              '<div class="rv-top">' + starsHtml(r.stars) + (r.verified === false ? '<span class="rv-ver free" title="This key was given out by Doya, not bought on this site">' + KEY_SVG + 'Key from Doya</span>' : '<span class="rv-ver">' + CHECK_SVG + 'Verified purchase</span>') + '</div>' +
               '<p>' + esc(r.text) + '</p>' +
-              '<div class="rv-foot"><b>' + esc(r.name || 'Verified buyer') + '</b><span>' + esc(RV_NAMES[r.product] || '') + '</span><time>' + new Date(r.date * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + (r.edited ? ' · edited' : '') + '</time></div>' +
+              '<div class="rv-foot"><b>' + esc(r.name || (r.verified === false ? 'Doya Tweaks user' : 'Verified buyer')) + '</b><span>' + esc(RV_NAMES[r.product] || '') + '</span><time>' + new Date(r.date * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + (r.edited ? ' · edited' : '') + '</time></div>' +
             '</article>';
           }).join('') : '';
         }

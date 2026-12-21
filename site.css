@@ -919,6 +919,8 @@
     .rv-card .rv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .rv-ver { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--accent); }
     .rv-ver svg { width: 14px; height: 14px; }
+    .rv-ver.free { color: var(--muted); }
+    .rv .lede b { color: var(--text); font-weight: 700; }
     .rv-card p { margin: 12px 0 14px; color: #dbe2ea; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
     .rv-card .rv-foot { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 13px; color: var(--dim); }
     .rv-card .rv-foot b { color: var(--text); font-size: 14px; }
