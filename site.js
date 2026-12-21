@@ -550,6 +550,112 @@
         ['How do I install a tweak?', 'Each tweak\'s video shows how to install it step by step. Watch it before you download.']
       ];
       var DISCORD = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.6A17 17 0 0 0 15.400 4.300l-.5 1a15.700 15.700 0 0 0-5.800 0l-.5-1A17 17 0 0 0 4.400 5.600C1.700 9.600 1 13.500 1.300 17.400a17.200 17.200 0 0 0 5.200 2.600l1.100-1.800a11 11 0 0 1-1.800-.9l.4-.3a12.200 12.200 0 0 0 11.600 0l.4.3c-.6.4-1.200.7-1.800.9l1.100 1.800a17.200 17.200 0 0 0 5.200-2.600c.4-4.500-.7-8.400-3.100-11.800zM8.700 15.100c-1 0-1.900-1-1.900-2.200s.8-2.200 1.900-2.200 1.900 1 1.900 2.200-.8 2.200-1.900 2.200zm6.600 0c-1 0-1.900-1-1.900-2.200s.8-2.200 1.900-2.200 1.900 1 1.900 2.200-.8 2.200-1.900 2.200z"/></svg>';
+      /* ---- reviews: written by buyers, checked against their license key on the key server ---- */
+      var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      var RV_NAMES = { ultimate: 'Doya Tweaks Ultimate', potato: 'Potato Graphics Pro', personal: 'Personal Optimization' };
+      var RV_SLUG = { ultimate: 'ultimate', potato: 'potato-graphics-app', personal: 'personal-optimization' };
+      var RV_ERRORS = {
+        key: 'That does not look like a key. Copy it from your thank-you page or from the app.',
+        notbought: 'We could not find a paid order for that key. Only buyers can write a review.',
+        revoked: 'That key was refunded or turned off, so it cannot leave a review.',
+        short: 'Write a little more (at least 10 letters).',
+        long: 'Keep it under 600 letters.',
+        link: 'Links are not allowed in reviews.',
+        name: 'Use only letters, numbers and spaces in your name (24 at most).',
+        stars: 'Pick from 1 to 5 stars.'
+      };
+      var REVIEW_DATA = null;
+      function withReviews(done, fresh) {
+        if (REVIEW_DATA && !fresh) return done(REVIEW_DATA);
+        fetch(CONFIG.keyServer.replace(/\/$/, '') + '/reviews', { cache: fresh ? 'no-store' : 'default' }).then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) { REVIEW_DATA = d; done(d); } else done(null); }).catch(function () { done(null); });
+      }
+      function reviews() {
+        document.title = 'Reviews — Doya Tweaks';
+        var want = new URLSearchParams(location.search).get('product') || 'all', stars = 0;
+        app.innerHTML =
+          '<section class="rv wrap">' +
+            '<div class="tag rise"><i></i>Reviews</div>' +
+            '<h1 aria-label="What buyers say"><span aria-hidden="true">' + splitTitle('What buyers say', 1) + '</span></h1>' +
+            '<p class="lede rise" style="--d:.4s">Every review here comes from someone who paid. The key server checks their license key before a review goes up, and a refund takes it down.</p>' +
+            '<div class="rv-sum rise" style="--d:.5s" id="rv-sum"><span class="rv-wait">Loading reviews…</span></div>' +
+            '<div class="rv-cols">' +
+              '<div><div class="rv-filter" id="rv-filter" role="tablist"></div><div class="rv-list" id="rv-list"></div></div>' +
+              '<form class="rv-form reveal" id="rv-form" novalidate>' +
+                '<h2>Write a review</h2>' +
+                '<p class="rv-note">Bought something? Paste your license key so we know you are a buyer. Your key is only checked, never shown.</p>' +
+                '<label class="rv-lab" for="rv-key">License key</label>' +
+                '<input class="rv-in mono" id="rv-key" autocomplete="off" spellcheck="false" placeholder="DOYA-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="64">' +
+                '<span class="rv-lab">Your rating</span>' +
+                '<div class="rate-pick rv-stars" id="rv-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg></button>'; }).join('') + '</div>' +
+                '<label class="rv-lab" for="rv-name">Name <small>(optional)</small></label>' +
+                '<input class="rv-in" id="rv-name" autocomplete="nickname" maxlength="24" placeholder="Shown as Verified buyer if empty">' +
+                '<label class="rv-lab" for="rv-text">Your review</label>' +
+                '<textarea class="rv-in" id="rv-text" rows="5" maxlength="600" placeholder="What did it do for your PC or your game?"></textarea>' +
+                '<div class="rv-row"><small id="rv-count">0 / 600</small><button type="submit" class="btn primary sm" id="rv-send">Post review</button></div>' +
+                '<p class="rv-msg" id="rv-msg" role="status"></p>' +
+                '<p class="rv-fine">One review per key. Post again with the same key to change yours. No links.</p>' +
+              '</form>' +
+            '</div>' +
+          '</section>';
+        var keyIn = $('rv-key'), textIn = $('rv-text'), btns = $('rv-stars').querySelectorAll('button');
+        try { var k = sessionStorage.getItem('doya_review_key'); if (k) keyIn.value = k; } catch (e) {}
+        function paint(n) { btns.forEach(function (b) { b.classList.toggle('on', +b.dataset.n <= n); }); }
+        $('rv-stars').addEventListener('pointerleave', function () { paint(stars); });
+        btns.forEach(function (b) {
+          b.addEventListener('pointerenter', function () { paint(+b.dataset.n); });
+          b.addEventListener('click', function () { stars = +b.dataset.n; paint(stars); });
+        });
+        textIn.addEventListener('input', function () { $('rv-count').textContent = textIn.value.length + ' / 600'; });
+        function msg(t, good) { var m = $('rv-msg'); m.textContent = t; m.className = 'rv-msg' + (good ? ' good' : t ? ' bad' : ''); }
+
+        function draw(d) {
+          if (!d) { $('rv-sum').innerHTML = '<span class="rv-wait">Could not load reviews right now. Try again in a minute.</span>'; $('rv-list').innerHTML = ''; return; }
+          var t = d.totals || {}, all = t.all || { count: 0, average: 0 };
+          $('rv-sum').innerHTML = all.count
+            ? '<div class="rv-big"><b>' + all.average.toFixed(1) + '</b>' + starsHtml(all.average) + '<span>from ' + all.count + ' review' + (all.count === 1 ? '' : 's') + '</span></div>' +
+              Object.keys(RV_NAMES).filter(function (p) { return t[p]; }).map(function (p) {
+                return '<a class="rv-prod" href="#/' + RV_SLUG[p] + '"><span>' + esc(RV_NAMES[p]) + '</span>' + starsHtml(t[p].average) + '<small>' + t[p].average.toFixed(1) + ' · ' + t[p].count + '</small></a>';
+              }).join('')
+            : '<span class="rv-wait">No reviews yet. Bought something? Be the first.</span>';
+          var kinds = ['all'].concat(Object.keys(RV_NAMES).filter(function (p) { return t[p]; }));
+          if (kinds.indexOf(want) < 0) want = 'all';
+          $('rv-filter').innerHTML = kinds.length > 2 ? kinds.map(function (p) {
+            return '<button type="button" role="tab" data-p="' + p + '" aria-selected="' + (p === want) + '" class="' + (p === want ? 'on' : '') + '">' + (p === 'all' ? 'All' : esc(RV_NAMES[p])) + '</button>';
+          }).join('') : '';
+          $('rv-filter').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { want = b.dataset.p; draw(d); }); });
+          var list = d.reviews.filter(function (r) { return want === 'all' || r.product === want; });
+          $('rv-list').innerHTML = list.length ? list.map(function (r) {
+            return '<article class="rv-card">' +
+              '<div class="rv-top">' + starsHtml(r.stars) + '<span class="rv-ver">' + CHECK_SVG + 'Verified purchase</span></div>' +
+              '<p>' + esc(r.text) + '</p>' +
+              '<div class="rv-foot"><b>' + esc(r.name || 'Verified buyer') + '</b><span>' + esc(RV_NAMES[r.product] || '') + '</span><time>' + new Date(r.date * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + (r.edited ? ' · edited' : '') + '</time></div>' +
+            '</article>';
+          }).join('') : '';
+        }
+        withReviews(draw, true);
+
+        $('rv-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var key = keyIn.value.trim(), text = textIn.value.replace(/\s+/g, ' ').trim();
+          if (!/^[A-Za-z]{4}-[A-Za-z0-9-]{8,60}$/.test(key)) { msg(RV_ERRORS.key); return keyIn.focus(); }
+          if (!stars) return msg('Pick how many stars you give it.');
+          if (text.length < 10) { msg(RV_ERRORS.short); return textIn.focus(); }
+          var body = new URLSearchParams({ key: key, stars: stars, name: $('rv-name').value.trim(), text: text });
+          $('rv-send').disabled = true; msg('Checking your key…', true);
+          fetch(CONFIG.keyServer.replace(/\/$/, '') + '/review', { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (d) {
+            $('rv-send').disabled = false;
+            if (!d || !d.ok) return msg(RV_ERRORS[d && d.error] || 'Could not post your review. Try again later.');
+            REVIEW_DATA = { ok: true, totals: d.totals, reviews: d.reviews };
+            want = 'all'; draw(REVIEW_DATA);
+            msg('Thanks, your review is up. Post again with the same key to change it.', true);
+            try { sessionStorage.removeItem('doya_review_key'); } catch (e) {}
+            toast('Review posted');
+          }).catch(function () { $('rv-send').disabled = false; msg('Could not reach the server. Check your internet and try again.'); });
+        });
+        logos(app); reveals(app);
+      }
+
       function support() {
         document.title = 'Support — Doya Tweaks';
         app.innerHTML =
@@ -823,11 +929,14 @@
                 (p.paused ? '' : '<a class="btn sm" style="margin-top:14px" target="_blank" rel="noopener" href="' + esc(p.downloadUrl || CONFIG.discordUrl || '#') + '">' + (p.downloadUrl ? 'Download the installer' : 'Open the Discord') + '</a>') + '</div>' +
               '<div class="pm-step"><h3>Paste your key</h3><p id="ty-paste">Start Doya Tweaks Ultimate, paste the key and press Activate.</p></div>' +
             '</div>' +
+            '<a class="rv-ty" id="ty-review" href="#/reviews" hidden><span><b>Tried it? Write a review</b><small>Your key proves you bought it. It is never shown.</small></span>' + ARROW + '</a>' +
             '<div class="rate-box wide" id="ty-rate" hidden><div><b>How is Doya Tweaks Ultimate?</b><small>Come back to this page once you have tried it and leave a rating.</small></div><div class="rate-pick" id="ty-pick"></div></div>' +
           '</div></section>';
         var box = $('ty-key'), lede = $('ty-lede'), copy = $('ty-copy');
         function show(key) {
           box.textContent = key; box.classList.remove('wait'); copy.hidden = false;
+          $('ty-review').hidden = false;
+          $('ty-review').onclick = function () { try { sessionStorage.setItem('doya_review_key', key); } catch (e) {} };
           try { localStorage.setItem('doya_key_' + sessionId, key); } catch (e) {}
           if (/^BOOK-/.test(key)) {
             // a Personal Optimization booking: a code to show in the Discord, not an app key
@@ -1080,6 +1189,7 @@
                 '<span class="eyebrow">Doya Tweaks</span>' +
                 '<h1>' + esc(p.name || p.title) + '</h1>' +
                 '<div class="rated sm" id="buy-rated" hidden></div>' +
+                '<a class="rv-link" id="buy-reviews" href="#/reviews" hidden></a>' +
                 (p.claim ? '<div class="claim"><span>' + RES_ICONS.fps + '</span>' + esc(p.claim) + '</div>' : '') +
                 '<p class="tagline">' + esc(p.tagline) + '</p>' +
                 '<p class="desc">' + esc(p.blurb) + '</p>' +
@@ -1106,6 +1216,13 @@
             '<div class="buybar"><span><b>' + esc(p.name || p.title) + '</b><small>' + esc(p.price) + ' · ' + esc(p.barNote || 'lifetime') + '</small></span>' + (p.soon ? '<span class="btn primary" style="opacity:.55;cursor:default">Coming soon</span>' : '<a class="btn primary" href="' + esc(buyLink(p)) + '" target="_blank" rel="noopener">' + (p.service ? 'Book now' : 'Buy it now') + '</a>') + '</div>' +
           '</section>';
         withRatings(function (d) { var el = $('buy-rated'); if (el && d.buyers.count > 0) { el.innerHTML = ratingLine(d.buyers, 'buyer'); el.hidden = false; } });
+        withReviews(function (d) {
+          var el = $('buy-reviews'), id = Object.keys(RV_SLUG).filter(function (k) { return RV_SLUG[k] === p.slug; })[0], r = d && id && d.totals[id];
+          if (!el || !id) return;
+          el.href = PATHS ? '/reviews/?product=' + id : '#/reviews';
+          el.innerHTML = r ? starsHtml(r.average) + '<b>' + r.average.toFixed(1) + '</b><span>' + r.count + ' written review' + (r.count === 1 ? '' : 's') + '</span>' : '<span>Read and write reviews</span>';
+          el.hidden = false;
+        });
         var gal = $('gal');
         app.querySelectorAll('.gal-thumbs button').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -1129,15 +1246,16 @@
       function route() {
         var slug = slugNow(), t = find(slug);
         var paid = slug === '' && new URLSearchParams(location.search).get('session_id');
-        var prod = findProduct(slug), land = slug === '' && !paid, shop = slug === 'products' || slug === 'premium', sup = slug === 'support', freeList = !paid && !land && !shop && !prod && !sup && !t;
+        var prod = findProduct(slug), land = slug === '' && !paid, shop = slug === 'products' || slug === 'premium', sup = slug === 'support', rev = slug === 'reviews', freeList = !paid && !land && !shop && !prod && !sup && !rev && !t;
         var draw = function () {
           window.scrollTo(0, 0);
           $('nav-home').classList.toggle('active', land);
           $('nav-products').classList.toggle('active', !!prod || shop);
           $('nav-tweaks').classList.toggle('active', freeList || !!t);
           $('nav-support').classList.toggle('active', sup);
+          $('nav-reviews').classList.toggle('active', rev);
           track('view', paid ? 'thank-you' : slug || 'home');
-          if (paid) thanks(paid); else if (sup) support(); else if (prod) product(prod); else if (land) landing(); else if (shop) products(); else if (t) { detail(t); lastSlug = t.slug; } else home();
+          if (paid) thanks(paid); else if (sup) support(); else if (rev) reviews(); else if (prod) product(prod); else if (land) landing(); else if (shop) products(); else if (t) { detail(t); lastSlug = t.slug; } else home();
           fixLinks(app);
         };
         if (document.startViewTransition && !reduce) document.startViewTransition(draw);
