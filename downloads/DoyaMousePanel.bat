@@ -9,7 +9,9 @@ rem   Free mouse tweaking tool by Doya Tweaks  -  doyatweaks.store
 rem
 rem   - Before it changes anything it saves your current mouse settings,
 rem     so "Restore my old settings" puts them back.
-rem   - It downloads nothing and installs no drivers.
+rem   - It downloads nothing by itself. Only if you pick Polling Rate > Overclock
+rem     does it fetch hidusbf from its official GitHub, and it checks the file first.
+rem   - The polling rate test at the bottom of this file is PowerShell.
 rem ======================================================================
 
 rem ---- must run as administrator: ask for it if we do not have it ----
@@ -223,34 +225,196 @@ goto back
 
 rem ======================================================================
 rem   [5]  POLLING RATE
-rem   This panel does not install a polling rate driver. Driver "overclocks"
-rem   need an unsigned driver and Windows protections switched off.
+rem   [1] a live test that counts the reports your mouse really sends
+rem   [2] opens your mouse's own software, where the rate is set
+rem   [3] hidusbf overclock: downloaded from its official GitHub (one pinned
+rem       version, fingerprint checked), then its own setup is opened.
 rem ======================================================================
 :polling
 cls
 echo(
 echo   %W%Polling Rate%X%
-echo   %G%Polling rate is how many times a second your mouse reports to the PC%X%
-echo   %G%(1000 Hz = once every millisecond).%X%
+echo   %G%How many times a second your mouse reports to the PC. 1000 Hz = once every millisecond.%X%
 echo(
-echo   %W%How to set it the safe way%X%
-echo   %G%  1. Open your mouse's own software (Logitech G HUB, Razer Synapse, SteelSeries GG,%X%
-echo   %G%     Glorious Core, or the web app for your mouse).%X%
-echo   %G%  2. Set "Polling rate" or "Report rate" to 1000 Hz. Only go higher (2000 to 8000)%X%
-echo   %G%     if the mouse supports it and your FPS stays well above your polling rate.%X%
-echo   %G%  3. Plug the mouse straight into a USB port on the back of the PC, not a hub.%X%
-echo(
-echo   %W%Why this panel does not "overclock" it%X%
-echo   %G%  Forcing a higher rate needs an unsigned USB driver and Windows security features%X%
-echo   %G%  switched off. That can break USB devices and trips some anti-cheats, so it is%X%
-echo   %G%  left out on purpose.%X%
-echo(
-echo      %C%[1]%X% Open Windows mouse settings      %C%[B]%X% Back
+echo      %C%[1]%X% %W%Test my polling rate%X%        %G%A live meter: move the mouse and see the real Hz%X%
+echo      %C%[2]%X% %W%Open my mouse software%X%      %G%G HUB, Synapse, SteelSeries GG or iCUE, where you set it%X%
+echo      %C%[3]%X% %W%Overclock it (hidusbf)%X%      %Y%Advanced%X% %G%- for mice without a software setting%X%
+echo      %C%[B]%X% Back
 echo(
 set "p="
 set /p "p=     Choose an option: "
-if "%p%"=="1" start "" main.cpl
+if "%p%"=="1" goto poll_test
+if "%p%"=="2" goto poll_software
+if "%p%"=="3" goto poll_oc
 goto main
+
+:poll_test
+cls
+echo(
+echo   %W%Polling Rate Test%X%
+echo   %G%A small window opens. Move your mouse fast in big circles for a few seconds.%X%
+echo   %G%It shows the rate your mouse really sends. Close the window when you are done.%X%
+echo(
+set "DOYA_SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:DOYA_SELF); iex $t.Substring($t.LastIndexOf('<#DOYA_POLL_TEST#>'))"
+if errorlevel 1 echo   %BAD%The test window could not start.%X%
+goto back
+
+:poll_software
+cls
+echo(
+echo   %W%Open my mouse software%X%
+echo(
+set "found="
+call :try_open "%ProgramFiles%\LGHUB\lghub.exe" "Logitech G HUB"
+call :try_open "%ProgramFiles%\LGHUB\system_tray\lghub_system_tray.exe" "Logitech G HUB"
+call :try_open "%ProgramFiles%\Razer\RazerAppEngine\RazerAppEngine.exe" "Razer Synapse"
+call :try_open "%ProgramFiles(x86)%\Razer\Synapse3\WPFUI\Framework\Razer Synapse 3 Host\Razer Synapse 3.exe" "Razer Synapse 3"
+call :try_open "%ProgramFiles%\SteelSeries\GG\SteelSeriesGG.exe" "SteelSeries GG"
+call :try_open "%ProgramFiles%\Corsair\Corsair iCUE5 Software\iCUE.exe" "Corsair iCUE"
+call :try_open "%ProgramFiles%\Corsair\CORSAIR iCUE 4 Software\iCUE.exe" "Corsair iCUE"
+if defined found (
+  echo   %OK%Opened %found%.%X%
+  echo   %G%Find "Polling rate" or "Report rate" and set it to 1000 Hz. Only go higher%X%
+  echo   %G%if your mouse supports it and your FPS stays well above the rate.%X%
+) else (
+  echo   %Y%No mouse software found.%X%
+  echo   %G%Open your mouse brand's app from the Start menu, or its web app.%X%
+  echo   %G%Many mice from Glorious, Pulsar, Lamzu and others are set up in the browser.%X%
+  echo   %G%If your mouse has no software, option [3] is the only way to change the rate.%X%
+)
+goto back
+
+:try_open
+if defined found exit /b 0
+if exist "%~1" (
+  start "" "%~1"
+  set "found=%~2"
+)
+exit /b 0
+
+:poll_oc
+cls
+echo(
+echo   %W%Overclock the polling rate with hidusbf%X%   %Y%Advanced%X%
+echo(
+echo   %G%hidusbf is a free USB filter driver by LordOfMice that can force a higher rate%X%
+echo   %G%on mice that have no setting for it. Read this first:%X%
+echo(
+echo   %Y%  - Valorant (Vanguard) and FACEIT can refuse to start while it is installed.%X%
+echo   %Y%  - Going above 125 Hz on slow mice needs Memory Integrity turned off in%X%
+echo   %Y%    Windows Security, which lowers your PC's protection.%X%
+echo   %Y%  - Cheap 2.4 GHz wireless mice often STOP WORKING with it. Use it on a wired%X%
+echo   %Y%    mouse, or a brand gaming mouse that has no rate setting in its software.%X%
+echo   %Y%  - If your mouse stops working, plug in another mouse and use [2] Undo.%X%
+echo   %G%  - If your mouse software can set the rate, use that instead.%X%
+echo(
+echo      %C%[1]%X% %W%Download and open hidusbf%X%   %G%from its official GitHub, file checked before use%X%
+echo      %C%[2]%X% %W%Undo it%X%                     %G%removes the hidusbf filter, for a mouse that stopped working%X%
+echo      %C%[3]%X% %W%Open the official hidusbf page%X%
+echo      %C%[B]%X% Back
+echo(
+set "p="
+set /p "p=     Choose an option: "
+if "%p%"=="1" goto hid_get
+if "%p%"=="2" goto hid_undo
+if "%p%"=="3" start "" "https://github.com/LordOfMice/hidusbf"
+goto main
+
+:hid_get
+cls
+echo(
+call :ask "Download hidusbf from github.com/LordOfMice and open its setup"
+if errorlevel 1 goto main
+echo(
+set "HID=%ROOT%\hidusbf"
+set "HID_ZIP=%HID%\hidusbf.zip"
+rem the official zip, pinned to one exact version so the file can never be swapped
+set "HID_URL=https://raw.githubusercontent.com/LordOfMice/hidusbf/8bfc7608d9a22e6adeaf35fb125d19da858af83a/hidusbf.zip"
+set "HID_SHA=F895C5935C6363AFA00B20557B6096CEF2B29DAA97C1B399DCEB85E5AF855229"
+if not exist "%HID%" mkdir "%HID%" >nul 2>&1
+call :hid_check
+if "%hid_ok%"=="1" goto hid_open
+echo   %G%Downloading from GitHub...%X%
+curl -L --fail -s -o "%HID_ZIP%" "%HID_URL%"
+if errorlevel 1 (
+  echo   %BAD%The download failed.%X% %G%Check your internet, or get it from the official page.%X%
+  goto back
+)
+call :hid_check
+if not "%hid_ok%"=="1" (
+  del /q "%HID_ZIP%" >nul 2>&1
+  echo   %BAD%The downloaded file is not the expected one, so it was deleted and not opened.%X%
+  echo   %G%Get hidusbf from the official page instead: option [3].%X%
+  goto back
+)
+:hid_open
+echo   %OK%File checked.%X% %G%Unpacking...%X%
+powershell -NoProfile -Command "Expand-Archive -LiteralPath $env:HID_ZIP -DestinationPath $env:HID -Force" >nul 2>&1
+if not exist "%HID%\DRIVER\Setup.exe" (
+  echo   %BAD%Could not unpack it.%X%
+  goto back
+)
+start "" "%HID%\DRIVER\Setup.exe"
+echo(
+echo   %W%In the hidusbf window:%X%
+echo   %G%  1. Click Install Service.%X%
+echo   %G%  2. Pick your mouse in the list and tick Filter On Device.%X%
+echo   %G%  3. Choose the rate, for example 1000, and click Restart.%X%
+echo   %G%  4. Unplug and plug in the mouse, then check it with Polling Rate - Test.%X%
+echo(
+echo   %Y%If the mouse stops working:%X% %G%plug in another mouse, open this panel again and%X%
+echo   %G%choose Polling Rate - Overclock - Undo it.%X%
+echo(
+echo   %G%Files are in %HID%%X%
+goto back
+
+:hid_check
+set "hid_ok=0"
+if not exist "%HID_ZIP%" exit /b 0
+for /f "usebackq delims=" %%h in (`powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 -LiteralPath $env:HID_ZIP).Hash"`) do if /i "%%h"=="%HID_SHA%" set "hid_ok=1"
+exit /b 0
+
+:hid_undo
+cls
+echo(
+echo   %W%Undo hidusbf%X%
+echo   %G%Removes the hidusbf filter from every mouse that has it, so the mouse runs at its%X%
+echo   %G%normal rate again. Use a second mouse or the keyboard if yours stopped working.%X%
+echo(
+echo      %C%[1]%X% %W%Remove the filter now%X%
+echo      %C%[2]%X% %W%Show the steps to do it by hand%X%
+echo      %C%[B]%X% Back
+echo(
+set "p="
+set /p "p=     Choose an option: "
+if "%p%"=="1" goto hid_undo_auto
+if "%p%"=="2" goto hid_undo_hand
+goto main
+
+:hid_undo_auto
+echo(
+set "DOYA_SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:DOYA_SELF); $a=$t.LastIndexOf('<#DOYA_FIX#>'); $b=$t.LastIndexOf('<#DOYA_POLL_TEST#>'); iex $t.Substring($a, $b - $a)"
+echo(
+echo   %G%Now unplug the mouse or its USB receiver, wait 5 seconds and plug it back in.%X%
+echo   %G%If it still does not work, restart the PC.%X%
+goto back
+
+:hid_undo_hand
+cls
+echo(
+echo   %W%Undo hidusbf by hand%X%
+echo(
+echo   %G%  1. Open hidusbf Setup: Polling Rate - Overclock - Download and open.%X%
+echo   %G%     It opens the copy you already have without downloading again.%X%
+echo   %G%  2. Pick your mouse and untick Filter On Device, then click Restart.%X%
+echo   %G%  3. To remove hidusbf completely, right-click Install Service and choose%X%
+echo   %G%     UnInstall Service. Always untick the filter first.%X%
+echo(
+echo   %G%Still not working: Device Manager - Mice and other pointing devices - right-click%X%
+echo   %G%the mouse - Uninstall device, then unplug it and plug it back in.%X%
+goto back
 
 
 rem ======================================================================
@@ -349,3 +513,155 @@ echo(
 echo   %G%Press any key to go back.%X%
 pause >nul
 goto main
+
+
+rem ======================================================================
+rem   Polling rate test window. This part is PowerShell, not batch: option [5] then [1]
+rem   reads it from this file. The batch part above never reaches it.
+rem ======================================================================
+rem ======================================================================
+rem   Undo hidusbf (PowerShell, used by Polling Rate - Overclock - Undo it).
+rem   The batch part above never reaches it.
+rem ======================================================================
+<#DOYA_FIX#>
+$found = @()
+foreach ($root in 'HKLM:\SYSTEM\CurrentControlSet\Enum\USB', 'HKLM:\SYSTEM\CurrentControlSet\Enum\HID') {
+  foreach ($key in (Get-ChildItem -LiteralPath $root -Recurse -ErrorAction SilentlyContinue)) {
+    foreach ($name in 'UpperFilters', 'LowerFilters') {
+      $val = (Get-ItemProperty -LiteralPath $key.PSPath -Name $name -ErrorAction SilentlyContinue).$name
+      if (-not $val) { continue }
+      if (-not ($val | Where-Object { $_ -ieq 'hidusbf' })) { continue }
+      $keep = @($val | Where-Object { $_ -ine 'hidusbf' })
+      $id = $key.Name -replace '^HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Enum\\', ''
+      try {
+        if ($keep.Count -gt 0) { Set-ItemProperty -LiteralPath $key.PSPath -Name $name -Value ([string[]]$keep) -Type MultiString -ErrorAction Stop }
+        else { Remove-ItemProperty -LiteralPath $key.PSPath -Name $name -ErrorAction Stop }
+        $found += $id
+        Write-Host "  Removed the filter from: $id" -ForegroundColor Green
+      } catch {
+        Write-Host "  Could not change: $id  -  use option 2 instead." -ForegroundColor Yellow
+      }
+    }
+  }
+}
+if ($found.Count -eq 0) {
+  Write-Host "  No device has the hidusbf filter on it." -ForegroundColor Yellow
+  Write-Host "  If the mouse still does not work: Device Manager > Mice and other pointing devices"
+  Write-Host "  (and Human Interface Devices) > right-click it > Uninstall device, then replug it."
+} else {
+  foreach ($id in ($found | Select-Object -Unique)) { pnputil /restart-device "$id" *> $null }
+  Write-Host ""
+  Write-Host "  Done. Removed the filter from $($found.Count) place(s)." -ForegroundColor Green
+}
+
+<#DOYA_POLL_TEST#>
+$code = @'
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+public class DoyaPollForm : Form
+{
+    [StructLayout(LayoutKind.Sequential)]
+    struct RAWINPUTDEVICE { public ushort UsagePage; public ushort Usage; public uint Flags; public IntPtr Target; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool RegisterRawInputDevices(RAWINPUTDEVICE[] devices, uint count, uint size);
+
+    const int WM_INPUT = 0x00FF;
+    const uint RIDEV_INPUTSINK = 0x00000100;
+
+    long reports;
+    readonly Stopwatch clock = Stopwatch.StartNew();
+    readonly List<double> good = new List<double>();
+    double best;
+    readonly Label big = new Label(), sub = new Label(), help = new Label();
+    readonly Timer timer = new Timer();
+
+    public DoyaPollForm()
+    {
+        Text = "Doya Mouse Panel - Polling Rate Test";
+        ClientSize = new Size(560, 300);
+        BackColor = Color.FromArgb(12, 14, 18);
+        ForeColor = Color.White;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+
+        help.Text = "Move your mouse fast in big circles for a few seconds.";
+        help.Font = new Font("Segoe UI", 11f);
+        help.ForeColor = Color.FromArgb(150, 160, 175);
+        help.TextAlign = ContentAlignment.MiddleCenter;
+        help.SetBounds(0, 24, 560, 30);
+
+        big.Text = "-";
+        big.Font = new Font("Segoe UI", 44f, FontStyle.Bold);
+        big.ForeColor = Color.FromArgb(0, 229, 255);
+        big.TextAlign = ContentAlignment.MiddleCenter;
+        big.SetBounds(0, 70, 560, 100);
+
+        sub.Text = "Waiting for mouse movement";
+        sub.Font = new Font("Segoe UI", 12f);
+        sub.ForeColor = Color.FromArgb(220, 226, 234);
+        sub.TextAlign = ContentAlignment.MiddleCenter;
+        sub.SetBounds(0, 180, 560, 90);
+
+        Controls.Add(help); Controls.Add(big); Controls.Add(sub);
+        timer.Interval = 500;
+        timer.Tick += OnTick;
+        timer.Start();
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        RAWINPUTDEVICE[] mouse = new RAWINPUTDEVICE[1];
+        mouse[0].UsagePage = 0x01;            // generic desktop
+        mouse[0].Usage = 0x02;                // mouse
+        mouse[0].Flags = RIDEV_INPUTSINK;     // keep counting when the pointer is over another window
+        mouse[0].Target = Handle;
+        RegisterRawInputDevices(mouse, 1, (uint)Marshal.SizeOf(typeof(RAWINPUTDEVICE)));
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WM_INPUT) reports++;     // one message for each report the mouse sends
+        base.WndProc(ref m);
+    }
+
+    static int Nearest(double hz)
+    {
+        int[] steps = { 125, 250, 500, 1000, 2000, 4000, 8000 };
+        int pick = steps[0];
+        foreach (int s in steps) if (Math.Abs(s - hz) < Math.Abs(pick - hz)) pick = s;
+        return pick;
+    }
+
+    void OnTick(object sender, EventArgs e)
+    {
+        double seconds = clock.Elapsed.TotalSeconds;
+        clock.Restart();
+        long n = reports;
+        reports = 0;
+        double hz = n / seconds;
+        if (hz < 60)
+        {
+            big.Text = good.Count > 0 ? Math.Round(best) + " Hz" : "-";
+            if (good.Count == 0) sub.Text = "Waiting for mouse movement";
+            return;
+        }
+        good.Add(hz);
+        if (good.Count > 20) good.RemoveAt(0);
+        if (hz > best) best = hz;
+        big.Text = Math.Round(hz) + " Hz";
+        sub.Text = "Highest: " + Math.Round(best) + " Hz\nYour mouse is running at about " + Nearest(best) + " Hz";
+        if (Nearest(best) > 2000) sub.Text += "\n(this test can read rates above 2000 Hz a little low)";
+    }
+}
+'@
+Add-Type -TypeDefinition $code -ReferencedAssemblies System.Windows.Forms, System.Drawing
+[System.Windows.Forms.Application]::EnableVisualStyles()
+[System.Windows.Forms.Application]::Run((New-Object DoyaPollForm))
