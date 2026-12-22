@@ -46,7 +46,7 @@
         blurb: 'A free mouse script: acceleration off for 1:1 aim, extra mouse tweaks and USB power saving off, with a restore.',
         tags: ['Mouse', 'Aim', 'Input'],
         added: '2026-12-20',
-        videoUrl: '',                             // add the video link when it's up
+        videoUrl: 'https://www.youtube.com/watch?v=vPMy8iLyEYk',
         downloadUrl: 'https://doyatweaks.store/downloads/DoyaMousePanel.bat'
       },
       {
